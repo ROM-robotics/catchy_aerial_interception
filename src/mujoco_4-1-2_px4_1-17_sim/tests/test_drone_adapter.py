@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from dataclasses import replace
 from pathlib import Path
 
@@ -17,6 +18,14 @@ from rom_px4_mujoco_adapter.frame_conversion import quaternion_to_rotation_matri
 
 
 class DroneAdapterTests(unittest.TestCase):
+    def model_assets(self, config):
+        # XML strings have no source directory for resolving file-backed textures.
+        path = Path(config.model_path)
+        return {
+            Path(texture.attrib["file"]).name: (path.parent / texture.attrib["file"]).read_bytes()
+            for texture in ET.parse(path).findall("./asset/texture[@file]")
+        }
+
     def load(self, filename="catchy.json", **changes):
         config = replace(DroneAdapterConfig.from_json(SCRIPTS / "configs" / filename), **changes)
         model = mujoco.MjModel.from_xml_path(config.model_path)
@@ -87,7 +96,10 @@ class DroneAdapterTests(unittest.TestCase):
         base = self.load()
         xml = Path(base.config.model_path).read_text()
         for world, gravity, position in (("ENU", "0 0 -9.81", [2, 1, 3]), ("NWU", "0 0 -9.81", [1, -2, 3]), ("NED", "0 0 9.81", [1, 2, -3])):
-            model = mujoco.MjModel.from_xml_string(xml.replace('gravity="0 0 -9.81"', f'gravity="{gravity}"'))
+            model = mujoco.MjModel.from_xml_string(
+                xml.replace('gravity="0 0 -9.81"', f'gravity="{gravity}"'),
+                assets=self.model_assets(base.config),
+            )
             data = mujoco.MjData(model)
             adapter = MuJoCoPX4Adapter(model, data, replace(base.config, world_frame=world))
             data.qpos[adapter.qpos_address:adapter.qpos_address + 3] = position
@@ -97,7 +109,7 @@ class DroneAdapterTests(unittest.TestCase):
     def test_frd_model_uses_its_own_body_axes(self):
         base = self.load()
         xml = Path(base.config.model_path).read_text().replace("gear=\"0 0 1", "gear=\"0 0 -1")
-        model = mujoco.MjModel.from_xml_string(xml)
+        model = mujoco.MjModel.from_xml_string(xml, assets=self.model_assets(base.config))
         data = mujoco.MjData(model)
         adapter = MuJoCoPX4Adapter(model, data, replace(base.config, body_frame="FRD"))
         data.qvel[adapter.dof_address + 3:adapter.dof_address + 6] = [0.1, 0.2, 0.3]
@@ -107,7 +119,7 @@ class DroneAdapterTests(unittest.TestCase):
     def test_addresses_are_not_assumed_to_start_at_zero(self):
         base = self.load()
         xml = Path(base.config.model_path).read_text().replace('<worldbody>', '<worldbody><body name="other" pos="10 0 1"><freejoint/><geom type="sphere" size="0.1"/></body>')
-        model = mujoco.MjModel.from_xml_string(xml)
+        model = mujoco.MjModel.from_xml_string(xml, assets=self.model_assets(base.config))
         data = mujoco.MjData(model)
         adapter = MuJoCoPX4Adapter(model, data, base.config)
         self.assertEqual(adapter.qpos_address, 7)

@@ -1,0 +1,31 @@
+"${QGC_EXECUTABLE:-$HOME/Desktop/Git/catchy_aerial_interception/QGroundControl.A
+ppImage}"
+mr_robot@mi:~/Desktop/Git/catchy_aerial_interception$ "${QGC_EXECUTABLE:-$HOME/D
+esktop/Git/catchy_aerial_interception/QGroundControl.AppImage}"
+QGroundControl AppImage: Forcing xcb platform (Wayland support incomplete)
+     0.031 Using Qt multimedia with FFmpeg version 7.1.3 LGPL version 2.1 or lat
+er - qt.multimedia.ffmpeg - (unknown:0)
+     0.505 Warning: Member enabled of the object QQuickPinchArea overrides a mem
+ber of the base object. Consider renaming it or adding final or override specifi
+er - qt.qml.propertyCache.append - (unknown:0)
+    22.696 Critical: Unable to start the client: "org.freedesktop.DBus.Error.Acc
+essDenied" "Geolocation disabled for UID 1000" - qt.positioning.geoclue2 - (unkn
+own:0)
+    22.696 Warning: void QGCPositionManager::_positionError(QGeoPositionInfoSour
+ce::Error) Positioning error: QGeoPositionInfoSource::AccessError - PositionMana
+ger.QGCPositionManager - (QGCPositionManager::_positionError:171)
+    35.953 Warning: Timeout "RequestMetaDataType:RequestTranslationJson" after 3
+0000 ms - Utilities.QGCStateMachine - (WaitStateBase::_onTimeout:49)
+    36.006 Warning: Download error: "Connection timed out" url: "https://raw.git
+hubusercontent.com/PX4/PX4-Metadata-Translations/main/translated/parameters_summ
+ary.json" - Utilities.QGCFileDownload - (unknown:0)
+    36.006 Warning: QIODevice::read (QNetworkReplyHttpImpl): device not open - d
+efault - (unknown:0)
+    40.962 Warning: Download error: "Connection closed" url: "https://raw.github
+usercontent.com/PX4/PX4-Metadata-Translations/main/translated/events_summary.jso
+n" - Utilities.QGCFileDownload - (unknown:0)
+    95.956 Warning: bool QGCSensors::QGCPressure::init() Failed to connect to pr
+essure backend - Utilities.QGCSensors - (unknown:0)
+    95.957 Warning: QGCSensors::QGCPressure::QGCPressure(QObject*) Error Initial
+izing Pressure Sensor - Utilities.QGCSensors - (unknown:0)
+

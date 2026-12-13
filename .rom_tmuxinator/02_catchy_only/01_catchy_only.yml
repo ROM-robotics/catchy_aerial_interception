@@ -1,4 +1,4 @@
-# Start: tmuxinator start -p .tmuxinator/02_catchy_only/01_catchy_only.yml
+# Start: tmuxinator start -p .tmuxinator.yml
 # Stop: tmux kill-session -t catchy_adapter
 name: catchy_adapter
 root: ~/Desktop/Git/catchy_aerial_interception
@@ -8,6 +8,9 @@ windows:
       panes:
         - >-
           export PYTHONPATH="" &&
+          export PX4_HOME_LAT="16.852642" &&
+          export PX4_HOME_LON="96.183950" &&
+          export PX4_HOME_ALT="50" &&
           source src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/activate &&
           bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_sitl.sh --viewer;
           deactivate

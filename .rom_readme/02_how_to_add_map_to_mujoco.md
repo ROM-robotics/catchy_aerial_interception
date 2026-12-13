@@ -5,8 +5,9 @@
 လက်ရှိ Catchy XML ထဲ၌ texture၊ material နှင့် map geometry ထည့်ရမည်။
 GPS တည်နေရာပါ ကိုက်စေရန် `.tmuxinator.yml` တွင် PX4 home origin ကို သတ်မှတ်ရမည်။
 
-ဒီစာမျက်နှာသည် **ပြင်ဆင်ရန်လမ်းညွှန်** ဖြစ်သည်။ အောက်ပါ XML၊ YAML ပြင်ဆင်ချက်များကို
-သက်ဆိုင်ရာဖိုင်များတွင် ထည့်ပြီးမှ map ပေါ်မည်။
+အောက်ပါ XML နှင့် YAML ပြင်ဆင်ချက်များကို လက်ရှိ code တွင် ထည့်ပြီးဖြစ်သည်။
+အခန်း ၅ အတိုင်း load check နှင့် `test_trials` ကို run နိုင်သည်။
+အခန်း ၆ ရှိ မြေပုံတစ်ခုလုံးကို ကြည့်သည့် camera ပြင်ဆင်ချက်သည် optional အဖြစ် ဆက်ထားသည်။
 
 ## $\color{red}{\text{၁။ မည်သည့်ဖိုင်ကို ပြင်ရမည်}}$
 
@@ -24,6 +25,9 @@ test_trials
 Paths များသည် `src/mujoco_4-1-2_px4_1-17_sim/` အောက်မှ ဖြစ်သည်။
 `test_trials` က root `.tmuxinator.yml` ကို တိုက်ရိုက်သုံးသဖြင့်
 `.tmuxinator/` အောက်ရှိ အခြား YAML ကိုသာ ပြင်လျှင် ဒီ test အပေါ် မသက်ရောက်ပါ။
+လက်ရှိ `.tmuxinator.yml` သည် `.rom_tmuxinator/02_catchy_only/01_catchy_only.yml` သို့
+ညွှန်းသော symlink ဖြစ်သည်။ Root ဖိုင်မှတစ်ဆင့် ပြင်ထားသော origin settings များကို
+အဲဒီ target YAML တွင် သိမ်းထားသည်။
 
 | ဖိုင် | ပြင်ဆင်ရန် |
 |---|---|
@@ -292,8 +296,16 @@ Catchy adapter ထဲသို့ ကူးရန်လည်း မလိုပ
 
 ## $\color{red}{\text{၇။ လမ်းညွှန်ကို စစ်ဆေးထားမှု}}$
 
-အထက်ပါ XML snippets များကို ယာယီ model တွင် ထည့်၍ လက်ရှိ MuJoCo `4.1.0` ဖြင့်
-PNG load၊ headless render နှင့် CLI load check ကို စစ်ဆေးထားသည်။ မြေပုံဦးတည်ရာမှန်ပြီး
-adapter ထုတ်ပေးသော PX4 parameters နှင့် မူလ floor collision settings မပြောင်းကြောင်း စစ်ထားသည်။
-YAML၊ Bash နှင့် Python snippets ၏ syntax ကိုလည်း စစ်ထားသည်။
+လက်ရှိပြင်ဆင်ထားသော Catchy model ကို MuJoCo `4.1.0` ဖြင့် `/tmp` directory မှ
+load လုပ်၍ PNG path နှင့် headless render ကို စစ်ဆေးထားသည်။ မြေပုံဦးတည်ရာနှင့်
+ထောင့်လေးထောင့်၏ GPS coordinates များသည် YAML ထဲက origin နှင့် ကိုက်သည်။
+
+မူလ model နှင့် နှိုင်းယှဉ်ရာတွင် drone mass၊ inertia၊ actuator gears၊ adapter ထုတ်ပေးသော
+PX4 parameters နှင့် floor collision settings မပြောင်းပါ။ Physics `1000 steps`၊
+simulation time `2 seconds` အတွင်း ground ပေါ်ကျဆင်းနားသည့် position၊ velocity နှင့်
+contact count တို့လည်း မူလ model နှင့် ကိုက်သည်။ Unit နှင့် launcher regression tests
+**၇၂ ခုလုံး PASS** ဖြစ်သည်။
+
+XML string မှ model ပြန်တည်ဆောက်သော ရှိပြီးသား adapter tests များတွင် PNG file assets ကို
+MuJoCo သို့ ပေးပို့အောင် ပြင်ထားသည်။ YAML နှင့် pane Bash command syntax ကိုလည်း စစ်ထားသည်။
 Live `test_trials` ကို ဒီ map ပါသော model ဖြင့် မစမ်းရသေးပါ။

@@ -3,9 +3,13 @@
 
   <option timestep="0.002" gravity="0 0 -9.81" integrator="RK4"/>
 
+  <!-- Keep the default view near the drone despite the kilometre-scale map. -->
+  <statistic center="0 0 1.2" extent="2"/>
+
   <visual>
     <global offwidth="1280" offheight="720"/>
     <quality shadowsize="4096"/>
+    <map znear="0.005" zfar="10000"/>
   </visual>
 
   <asset>
@@ -16,11 +20,25 @@
     <material name="net_mat" rgba="0.9 0.9 0.9 0.35"/>
     <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.25 0.3" rgb2="0.3 0.35 0.4" width="512" height="512"/>
     <material name="floor_mat" texture="grid" texrepeat="10 10" reflectance="0.2"/>
+    <texture name="yangon_map_tex" type="2d"
+             file="../../../.rom_submodules/map2sim/open_street/yangon_sim_square.png"/>
+    <material name="yangon_map_mat" texture="yangon_map_tex"
+              texrepeat="1 1" texuniform="false"
+              reflectance="0" specular="0" shininess="0"/>
   </asset>
 
   <worldbody>
     <light pos="0 0 5" dir="0 0 -1" directional="true"/>
     <geom name="floor" type="plane" size="20 20 0.1" material="floor_mat" contype="1" conaffinity="1"/>
+
+    <!-- ENU map placement for PX4_HOME_LAT=16.852642, PX4_HOME_LON=96.183950.
+         Bounds and conversion are documented in .rom_readme/02_how_to_add_map_to_mujoco.md.
+         Visual top is 2 mm above the unchanged collision floor to avoid z-fighting. -->
+    <geom name="yangon_map" type="box"
+          pos="-1919.659775 -1923.808449 0.001"
+          size="3093.200679 3093.483159 0.001"
+          material="yangon_map_mat"
+          contype="0" conaffinity="0"/>
 
     <!-- Main Square/Box Capture Frame (e.g., 0.8m x 0.8m x 0.4m half-extents: hx=0.4, hy=0.4, hz=0.2) -->
     <body name="capture_drone" pos="0 0 1.2">
