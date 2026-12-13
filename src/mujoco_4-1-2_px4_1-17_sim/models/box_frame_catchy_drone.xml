@@ -21,7 +21,7 @@
     <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.25 0.3" rgb2="0.3 0.35 0.4" width="512" height="512"/>
     <material name="floor_mat" texture="grid" texrepeat="10 10" reflectance="0.2"/>
     <texture name="yangon_map_tex" type="2d"
-             file="../../../.rom_submodules/map2sim/open_street/yangon_sim_square.png"/>
+             file="/home/mr_robot/Desktop/Git/catchy_aerial_interception/.rom_submodules/map2sim/open_street/yangon_sim_square.png"/>
     <material name="yangon_map_mat" texture="yangon_map_tex"
               texrepeat="1 1" texuniform="false"
               reflectance="0" specular="0" shininess="0"/>
