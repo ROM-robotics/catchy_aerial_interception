@@ -1,0 +1,14 @@
+# MuJoCo/PX4 SITL Python dependencies (the folder name is not a version pin)
+# Python: 3.11
+#
+# Install:
+#   uv pip install --python src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/python \
+#     -r src/mujoco_4-1-2_px4_1-17_sim/requirements.txt
+
+mujoco==4.1.0
+numpy==2.4.6
+pymavlink==2.4.50
+
+# PyMAVLink runtime dependencies pinned for reproducible SITL installation.
+lxml==6.2.1
+fastcrc==0.5.0

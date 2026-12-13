@@ -1,0 +1,16 @@
+# Start: tmuxinator start -p .tmuxinator/02_catchy_only/01_catchy_only.yml
+# Stop: tmux kill-session -t catchy_adapter
+name: catchy_adapter
+root: ~/Desktop/Git/catchy_aerial_interception
+startup_window: CatchyDrone
+windows:
+  - CatchyDrone:
+      panes:
+        - >-
+          export PYTHONPATH="" &&
+          source src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/activate &&
+          bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_sitl.sh --viewer;
+          deactivate
+  - qgc:
+      panes:
+        - '"${QGC_EXECUTABLE:-$HOME/Documents/QGroundControl-x86_64.AppImage}"'

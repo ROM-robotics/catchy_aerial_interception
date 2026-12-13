@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "failure": null,
+  "completed_land_and_disarm": true,
+  "model_path": "/home/mr_robot/Desktop/Git/catchy_aerial_interception/src/mujoco_4-1-2_px4_1-17_sim/models/box_frame_catchy_drone.xml",
+  "ground_z_m": 0.22189224457978407,
+  "model_sha256": "ca7ea00e4ffff55ce7d855850eb6f0c8a9a7caa8a0ee8f80d8005c9a85830fdf",
+  "adapter_config_path": "/home/mr_robot/Desktop/Git/catchy_aerial_interception/src/mujoco_4-1-2_px4_1-17_sim/configs/catchy.json",
+  "actuator_channels": {
+    "thrust_fr": 0,
+    "thrust_rl": 1,
+    "thrust_fl": 2,
+    "thrust_rr": 3
+  },
+  "model_mass_kg": 4.300318506602476,
+  "physics_timestep_s": 0.002,
+  "target_enu_m": [
+    9.088871171677485e-17,
+    1.982594357835863e-14,
+    2.221892244579784
+  ],
+  "hover_requested_seconds": 30.0,
+  "limits": {
+    "max_altitude_error_m": 0.2,
+    "max_horizontal_error_m": 0.25,
+    "max_tilt_deg": 5.0,
+    "max_speed_mps": 0.3
+  },
+  "hover": {
+    "duration_s": 29.948000000023548,
+    "sample_count": 600,
+    "max_altitude_error_m": 0.013501037235712499,
+    "altitude_rmse_m": 0.006997866941059747,
+    "max_horizontal_error_m": 0.1496833380873186,
+    "max_tilt_deg": 0.16133366782255404,
+    "max_speed_mps": 0.03286128943640693,
+    "mean_motor_thrust_n": {
+      "fr": 10.546575216948986,
+      "rl": 10.54650021493435,
+      "fl": 10.546550215780735,
+      "rr": 10.546425214409828
+    },
+    "passed": true
+  },
+  "recovery_last_5_seconds": {
+    "duration_s": 4.999999999988347,
+    "sample_count": 101,
+    "max_altitude_error_m": 0.005494776885392572,
+    "altitude_rmse_m": 0.00501529033333482,
+    "max_horizontal_error_m": 0.1511252901881424,
+    "max_tilt_deg": 0.13315385831124846,
+    "max_speed_mps": 0.02306017962577437,
+    "mean_motor_thrust_n": {
+      "fr": 10.546039788439723,
+      "rl": 10.546633875606084,
+      "fl": 10.546633875606084,
+      "rr": 10.546782397397674
+    },
+    "passed": true
+  },
+  "disturbance_newtons": 1.0,
+  "barometer_noise_std_pa": 0.1,
+  "sensor_faults": [],
+  "uorb_topics_observed": {
+    "sensor_accel": true,
+    "sensor_gyro": true,
+    "sensor_baro": true,
+    "sensor_mag": true,
+    "sensor_gps": true,
+    "actuator_motors": true,
+    "actuator_outputs_sim": true,
+    "vehicle_attitude": true,
+    "vehicle_local_position": true,
+    "vehicle_command_ack": true
+  },
+  "command_acknowledgments": [
+    {
+      "time_s": 1.5300000000000011,
+      "command": 211,
+      "result": 0
+    },
+    {
+      "time_s": 8.009999999999344,
+      "command": 400,
+      "result": 0
+    },
+    {
+      "time_s": 8.525999999999517,
+      "command": 22,
+      "result": 0
+    },
+    {
+      "time_s": 13.514000000001182,
+      "command": 22,
+      "result": 0
+    },
+    {
+      "time_s": 70.1540000000179,
+      "command": 21,
+      "result": 0
+    },
+    {
+      "time_s": 74.72600000000725,
+      "command": 400,
+      "result": 0
+    }
+  ],
+  "wall_seconds": 88.02232044700031
+}

@@ -1,0 +1,122 @@
+{
+  "passed": false,
+  "failure": null,
+  "completed_land_and_disarm": true,
+  "model_path": "/home/mr_robot/Desktop/Git/catchy_aerial_interception/src/mujoco_4-1-2_px4_1-17_sim/examples/hexacopter.xml",
+  "ground_z_m": 0.05989224457976561,
+  "model_sha256": "d5a27195de80db731c5d6dfb3d5793d44d0540f3814c7256e42e984311e522b2",
+  "adapter_config_path": "/home/mr_robot/Desktop/Git/catchy_aerial_interception/src/mujoco_4-1-2_px4_1-17_sim/configs/hexacopter.json",
+  "actuator_channels": {
+    "motor_a": 0,
+    "motor_b": 2,
+    "motor_c": 4,
+    "motor_d": 6,
+    "motor_e": 8,
+    "motor_f": 10
+  },
+  "model_mass_kg": 2.0,
+  "physics_timestep_s": 0.002,
+  "target_enu_m": [
+    3.866840982443397e-20,
+    2.9445841296322974e-19,
+    2.059892244579766
+  ],
+  "hover_requested_seconds": 30.0,
+  "limits": {
+    "max_altitude_error_m": 0.2,
+    "max_horizontal_error_m": 0.25,
+    "max_tilt_deg": 5.0,
+    "max_speed_mps": 0.3
+  },
+  "hover": {
+    "duration_s": 29.948000000023637,
+    "sample_count": 600,
+    "max_altitude_error_m": 0.022592745587496132,
+    "altitude_rmse_m": 0.01887939534307627,
+    "max_horizontal_error_m": 0.23843471475285682,
+    "max_tilt_deg": 0.12990596586640338,
+    "max_speed_mps": 0.023709872455429385,
+    "mean_motor_thrust_n": {
+      "motor_a": 3.269800102710724,
+      "motor_b": 3.2702400970458982,
+      "motor_c": 3.2701800978183746,
+      "motor_d": 3.2702200973033904,
+      "motor_e": 3.2699201011657717,
+      "motor_f": 3.2698401021957397
+    },
+    "passed": true
+  },
+  "recovery_last_5_seconds": {
+    "duration_s": 4.999999999988347,
+    "sample_count": 101,
+    "max_altitude_error_m": 0.022497953634129875,
+    "altitude_rmse_m": 0.01870107205040808,
+    "max_horizontal_error_m": 0.38956551991810956,
+    "max_tilt_deg": 5.21651062783884,
+    "max_speed_mps": 0.49853169745134457,
+    "mean_motor_thrust_n": {
+      "motor_a": 3.276237732112998,
+      "motor_b": 3.2761189323840756,
+      "motor_c": 3.271960509885656,
+      "motor_d": 3.2667327942234454,
+      "motor_e": 3.267802098009846,
+      "motor_f": 3.2731486293348935
+    },
+    "passed": false
+  },
+  "disturbance_newtons": 1.0,
+  "barometer_noise_std_pa": 0.1,
+  "sensor_faults": [],
+  "uorb_topics_observed": {
+    "sensor_accel": true,
+    "sensor_gyro": true,
+    "sensor_baro": true,
+    "sensor_mag": true,
+    "sensor_gps": true,
+    "actuator_motors": true,
+    "actuator_outputs_sim": true,
+    "vehicle_attitude": true,
+    "vehicle_local_position": true,
+    "vehicle_command_ack": true,
+    "distance_sensor": true,
+    "vehicle_visual_odometry": true
+  },
+  "command_acknowledgments": [
+    {
+      "time_s": 1.5260000000000011,
+      "command": 211,
+      "result": 0
+    },
+    {
+      "time_s": 8.013999999999346,
+      "command": 400,
+      "result": 0
+    },
+    {
+      "time_s": 8.521999999999515,
+      "command": 22,
+      "result": 0
+    },
+    {
+      "time_s": 13.526000000001186,
+      "command": 22,
+      "result": 0
+    },
+    {
+      "time_s": 70.16600000001787,
+      "command": 21,
+      "result": 0
+    },
+    {
+      "time_s": 75.17000000000621,
+      "command": 21,
+      "result": 0
+    },
+    {
+      "time_s": 76.118000000004,
+      "command": 400,
+      "result": 0
+    }
+  ],
+  "wall_seconds": 89.6588551220002
+}

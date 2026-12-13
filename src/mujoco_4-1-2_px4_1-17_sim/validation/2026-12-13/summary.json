@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-13",
+  "environment": {
+    "python": "3.11.18",
+    "mujoco": "4.1.0",
+    "numpy": "2.4.6",
+    "pymavlink": "2.4.50",
+    "dependency_check": "11 installed packages compatible"
+  },
+  "unit_tests": {
+    "count": 72,
+    "passed": true,
+    "log": "unit-tests.txt"
+  },
+  "syntax": {
+    "python_files_parsed": 17,
+    "bash_syntax_passed": true,
+    "tmux_yaml_parsed": true
+  },
+  "headless_smoke": {
+    "simulation_seconds": 20,
+    "process_exit_code": 0,
+    "live_actuator_stream": true,
+    "log": "headless-smoke.txt"
+  },
+  "flights": {
+    "catchy_baseline": {
+      "process_exit_code": 0,
+      "passed": true,
+      "completed_land_and_disarm": true,
+      "hover_passed": true,
+      "recovery_passed": null,
+      "metrics_file": "catchy_baseline.metrics.json",
+      "runtime_directory": "/tmp/catchy_adapter_flight_BPZPnd/catchy_baseline",
+      "model_hash_matches_current_source": true
+    },
+    "catchy_disturbance": {
+      "process_exit_code": 0,
+      "passed": true,
+      "completed_land_and_disarm": true,
+      "hover_passed": true,
+      "recovery_passed": true,
+      "metrics_file": "catchy_disturbance.metrics.json",
+      "runtime_directory": "/tmp/catchy_adapter_flight_BPZPnd/catchy_disturbance",
+      "model_hash_matches_current_source": true
+    },
+    "hexacopter_disturbance": {
+      "process_exit_code": 1,
+      "passed": false,
+      "completed_land_and_disarm": true,
+      "hover_passed": true,
+      "recovery_passed": false,
+      "metrics_file": "hexacopter_disturbance.metrics.json",
+      "runtime_directory": "/tmp/catchy_adapter_flight_BPZPnd/hexacopter_disturbance",
+      "model_hash_matches_current_source": true
+    }
+  },
+  "viewer": {
+    "passed": true,
+    "display": "Xvfb 1280x720x24",
+    "live_actuator_stream": true,
+    "launcher_exit_after_sigterm": 143,
+    "px4_shutdown_observed": true
+  },
+  "limitations": [
+    "Hexacopter nominal hover passed, but 1 N disturbance recovery exceeded horizontal error, tilt and speed limits; this scenario is not validated for stable recovery.",
+    "PX4 source revision differs from built binary; runtime tests apply to the built binary listed in compatibility reports.",
+    "QGroundControl/tmux live connection and ROS 2/DDS runtime were not tested."
+  ]
+}

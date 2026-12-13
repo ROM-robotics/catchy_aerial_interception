@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "failure": null,
+  "completed_land_and_disarm": true,
+  "model_path": "/home/mr_robot/Desktop/Git/catchy_aerial_interception/src/mujoco_4-1-2_px4_1-17_sim/models/box_frame_catchy_drone.xml",
+  "ground_z_m": 0.22189224457978407,
+  "model_sha256": "ca7ea00e4ffff55ce7d855850eb6f0c8a9a7caa8a0ee8f80d8005c9a85830fdf",
+  "adapter_config_path": "/home/mr_robot/Desktop/Git/catchy_aerial_interception/src/mujoco_4-1-2_px4_1-17_sim/configs/catchy.json",
+  "actuator_channels": {
+    "thrust_fr": 0,
+    "thrust_rl": 1,
+    "thrust_fl": 2,
+    "thrust_rr": 3
+  },
+  "model_mass_kg": 4.300318506602476,
+  "physics_timestep_s": 0.002,
+  "target_enu_m": [
+    9.088871171677485e-17,
+    1.982594357835863e-14,
+    2.221892244579784
+  ],
+  "hover_requested_seconds": 30.0,
+  "limits": {
+    "max_altitude_error_m": 0.2,
+    "max_horizontal_error_m": 0.25,
+    "max_tilt_deg": 5.0,
+    "max_speed_mps": 0.3
+  },
+  "hover": {
+    "duration_s": 29.948000000023548,
+    "sample_count": 600,
+    "max_altitude_error_m": 0.01367251253503543,
+    "altitude_rmse_m": 0.007973405997973878,
+    "max_horizontal_error_m": 0.1422726193371893,
+    "max_tilt_deg": 0.12587756403212635,
+    "max_speed_mps": 0.023505563688756618,
+    "mean_motor_thrust_n": {
+      "fr": 10.546425214409828,
+      "rl": 10.546450205147266,
+      "fl": 10.546450205147266,
+      "rr": 10.54637520313263
+    },
+    "passed": true
+  },
+  "recovery_last_5_seconds": null,
+  "disturbance_newtons": 0.0,
+  "barometer_noise_std_pa": 0.1,
+  "sensor_faults": [],
+  "uorb_topics_observed": {
+    "sensor_accel": true,
+    "sensor_gyro": true,
+    "sensor_baro": true,
+    "sensor_mag": true,
+    "sensor_gps": true,
+    "actuator_motors": true,
+    "actuator_outputs_sim": true,
+    "vehicle_attitude": true,
+    "vehicle_local_position": true,
+    "vehicle_command_ack": true
+  },
+  "command_acknowledgments": [
+    {
+      "time_s": 1.5580000000000012,
+      "command": 211,
+      "result": 0
+    },
+    {
+      "time_s": 8.013999999999346,
+      "command": 400,
+      "result": 0
+    },
+    {
+      "time_s": 8.56599999999953,
+      "command": 22,
+      "result": 0
+    },
+    {
+      "time_s": 13.558000000001197,
+      "command": 22,
+      "result": 0
+    },
+    {
+      "time_s": 54.65400000002083,
+      "command": 21,
+      "result": 0
+    },
+    {
+      "time_s": 59.166000000026344,
+      "command": 400,
+      "result": 0
+    }
+  ],
+  "wall_seconds": 69.64803937500074
+}

@@ -1,0 +1,32 @@
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+PX4 actuator stream timed out; motors stopped
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+SITL transport ready: tcpin:0.0.0.0:4560; waiting for PX4 actuator stream
+PX4 actuator stream connected
+PX4 actuator stream timed out; motors stopped
+PX4 actuator stream connected
+----------------------------------------------------------------------
+Ran 72 tests in 8.583s
+
+OK

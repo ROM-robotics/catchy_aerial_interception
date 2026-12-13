@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "display": "Xvfb 1280x720x24",
+  "live_actuator_stream": true,
+  "launcher_exit_after_sigterm": 143,
+  "px4_shutdown_observed": true
+}

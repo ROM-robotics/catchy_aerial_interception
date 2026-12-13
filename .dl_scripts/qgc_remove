@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+shopt -s nullglob
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Repo root (two levels up: src/scripts -> src -> repo root), NOT src/, so that
+# QGroundControl survives a `rm -rf src/` (src/ is the disposable colcon source tree).
+ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+FILES=(
+  "${ROOT_DIR}"/*.AppImage
+  "${ROOT_DIR}"/*.apk
+)
+
+total="${#FILES[@]}"
+if [[ "${total}" -eq 0 ]]; then
+  printf 'No *.AppImage or *.apk files found in %s.\n' "${ROOT_DIR}"
+  printf 'Cleanup completed.\n'
+  exit 0
+fi
+
+count=0
+for file_path in "${FILES[@]}"; do
+  count=$((count + 1))
+  printf '[%d/%d] ' "${count}" "${total}"
+  rm -f -- "${file_path}"
+  printf 'Removed %s\n' "${file_path}"
+done
+
+printf 'Cleanup completed.\n'

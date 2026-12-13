@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Repo root (two levels up: src/scripts -> src -> repo root), NOT src/, so that
+# QGroundControl survives a `rm -rf src/` (src/ is the disposable colcon source tree).
+ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+QGC_ID_android_v8a="1M_m9tzasP2XsZgwB0TC76-SieFl4368C"
+QGC_ID_android_v7a="1dLPjY_3tAAdDJC3GeGsX7CscNANHb157"
+
+if ! command -v curl >/dev/null 2>&1; then
+  printf 'curl is required. Install it with your system package manager.\n' >&2
+  exit 1
+fi
+
+TEMP_DIR="$(mktemp -d)"
+trap 'rm -rf "${TEMP_DIR}"' EXIT
+
+download_from_google_drive() {
+  local file_id="$1"
+  local fallback_name="$2"
+  local label="$3"
+  local cookie_file="${TEMP_DIR}/${label}.cookies"
+  local response_file="${TEMP_DIR}/${label}.html"
+  local headers_file="${TEMP_DIR}/${label}.headers"
+  local download_url="https://drive.google.com/uc?export=download&id=${file_id}"
+  local confirm_token uuid_token
+  local temporary_output="${TEMP_DIR}/${label}.download"
+  local downloaded_bytes original_filename output_path
+
+  printf '\n[%s] Preparing download\n' "${label}"
+  curl --fail --location --silent --show-error --cookie-jar "${cookie_file}" \
+    --output "${response_file}" "${download_url}"
+
+  # Large files trigger Google's "can't scan for viruses / Download anyway"
+  # page. Its confirm token now lives inside a hidden form served from
+  # drive.usercontent.google.com and requires a matching uuid to accept it.
+  confirm_token="$(grep -aEo 'name="confirm"[^>]*value="[^"]+"' "${response_file}" \
+    | head -n 1 | grep -aEo 'value="[^"]+"' | tr -d '"' | cut -d= -f2 || true)"
+  uuid_token="$(grep -aEo 'name="uuid"[^>]*value="[^"]+"' "${response_file}" \
+    | head -n 1 | grep -aEo 'value="[^"]+"' | tr -d '"' | cut -d= -f2 || true)"
+  if [[ -z "${confirm_token}" ]]; then
+    confirm_token="$(grep -aEo 'confirm=[0-9A-Za-z_-]+' "${response_file}" | head -n 1 | cut -d= -f2 || true)"
+  fi
+
+  if [[ -n "${uuid_token}" ]]; then
+    printf '[%s] Confirming Google Drive "Download anyway" prompt\n' "${label}"
+    download_url="https://drive.usercontent.google.com/download?id=${file_id}&export=download&confirm=${confirm_token:-t}&uuid=${uuid_token}"
+  elif [[ -n "${confirm_token}" ]]; then
+    download_url="https://drive.google.com/uc?export=download&confirm=${confirm_token}&id=${file_id}"
+  fi
+
+  printf '[%s] Downloading (wait until the progress reaches 100%%)\n' "${label}"
+  curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
+    --speed-time 60 --speed-limit 1024 --cookie "${cookie_file}" \
+    --dump-header "${headers_file}" --progress-bar \
+    --output "${temporary_output}" "${download_url}"
+
+  downloaded_bytes="$(stat -c '%s' "${temporary_output}")"
+  if [[ "${downloaded_bytes}" -eq 0 ]]; then
+    printf '[%s] Downloaded file is empty; refusing to save it.\n' "${label}" >&2
+    return 1
+  fi
+
+  if head -c 8192 "${temporary_output}" | grep -aEiq '<!doctype html|<html|google drive'; then
+    printf '[%s] Google Drive returned an HTML page instead of the file.\n' "${label}" >&2
+    printf 'Check that the file is shared publicly and try again.\n' >&2
+    return 1
+  fi
+
+  # Extract the original filename from Google Drive's Content-Disposition header
+  original_filename="$(grep -ai '^content-disposition:' "${headers_file}" \
+    | tail -n 1 \
+    | sed -nE 's/.*filename\*=UTF-8'\'''\''([^;\r\n]+).*/\1/ip; s/.*filename="([^"]+)".*/\1/ip' \
+    | tr -d '\r\n')"
+
+  # URL-decode basic %20 spaces if filename* was matched
+  if [[ -n "${original_filename}" ]]; then
+    original_filename="${original_filename//%20/ }"
+  else
+    original_filename="${fallback_name}"
+  fi
+
+  # Strip any directory traversal components just in case
+  original_filename="$(basename "${original_filename}")"
+  output_path="${ROOT_DIR}/${original_filename}"
+
+  mv -f "${temporary_output}" "${output_path}"
+  printf '[%s] Complete: %s (%s bytes)\n' "${label}" "${output_path}" "${downloaded_bytes}"
+}
+
+download_from_google_drive "${QGC_ID_android_v8a}" "QGroundControl-arm64-v8a.apk" "QGC-Android-v8a"
+download_from_google_drive "${QGC_ID_android_v7a}" "QGroundControl-armeabi-v7a.apk" "QGC-Android-v7a"
+
+printf '\nAll QGroundControl Android APK downloads completed successfully.\n'
