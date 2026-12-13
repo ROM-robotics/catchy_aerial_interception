@@ -13,4 +13,4 @@ windows:
           deactivate
   - qgc:
       panes:
-        - '"${QGC_EXECUTABLE:-$HOME/Documents/QGroundControl-x86_64.AppImage}"'
+        - '"${QGC_EXECUTABLE:-$HOME/Desktop/Git/catchy_aerial_interception/QGroundControl.AppImage}"'

@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Start Catchy trials and verify PX4, QGC, telemetry and the actuator stream.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
+CALLER_DIR="$PWD"
+cd "$REPO_ROOT"
+
+TRIALS="${1:-1}"
+TIMEOUT="${2:-120}"
+if [[ ! "$TRIALS" =~ ^[1-9][0-9]*$ || ! "$TIMEOUT" =~ ^[1-9][0-9]*$ ]]; then
+  echo "Usage: bash test_trials [TRIALS] [TIMEOUT_SEC]" >&2
+  echo "TRIALS and TIMEOUT_SEC must be positive integers." >&2
+  exit 2
+fi
+
+CONFIG="$REPO_ROOT/.tmuxinator.yml"
+VENV_ACTIVATE="$REPO_ROOT/src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/activate"
+
+if [[ ! -f "$CONFIG" ]]; then
+  echo "ERROR: tmuxinator config not found: $CONFIG" >&2
+  exit 1
+fi
+if [[ ! -f "$VENV_ACTIVATE" ]]; then
+  echo "ERROR: Python virtual environment not found: $VENV_ACTIVATE" >&2
+  exit 1
+fi
+for command_name in tmux tmuxinator; do
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    echo "ERROR: required command not found: $command_name" >&2
+    exit 1
+  fi
+done
+
+unset PYTHONPATH
+# shellcheck source=/dev/null
+source "$VENV_ACTIVATE"
+
+SESSION="$(awk -F': *' '/^name:/ {print $2; exit}' "$CONFIG")"
+if [[ -z "$SESSION" ]]; then
+  echo "ERROR: could not read tmuxinator session name from $CONFIG" >&2
+  exit 1
+fi
+
+LOG_FILE="$CALLER_DIR/output_$(date +%Y%m%d_%H%M%S).txt"
+LOG_DIRECTORY="${LOG_FILE%.txt}_panes"
+mkdir -p "$LOG_DIRECTORY"
+exec > >(tee -i "$LOG_FILE") 2>&1
+echo "Log file: $LOG_FILE"
+echo "Config: $CONFIG"
+echo "Repository: $REPO_ROOT"
+echo "Running $TRIALS trial(s), each for up to $TIMEOUT seconds."
+echo "Pane and MAVLink status logs: $LOG_DIRECTORY"
+PX4_MAVLINK="${PX4_DIRECTORY:-/home/mr_robot/Desktop/PX4-Autopilot}/build/px4_sitl_default/bin/px4-mavlink"
+if [[ ! -x "$PX4_MAVLINK" ]]; then
+  echo "ERROR: PX4 MAVLink command not found: $PX4_MAVLINK" >&2
+  exit 1
+fi
+
+session_started=0
+cleanup_session() {
+  if ((session_started)); then
+    tmux kill-session -t "$SESSION" 2>/dev/null || true
+    session_started=0
+  fi
+}
+trap cleanup_session EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+for ((i = 1; i <= TRIALS; i++)); do
+  if tmux has-session -t "$SESSION" 2>/dev/null; then
+    echo "ERROR: tmux session '$SESSION' already exists; stop it before running trials." >&2
+    exit 1
+  fi
+
+  echo "=== Trial $i/$TRIALS: starting '$SESSION' ==="
+  session_started=1
+  tmuxinator start -p "$CONFIG" --no-attach
+  if ! tmux has-session -t "$SESSION" 2>/dev/null; then
+    session_started=0
+    echo "ERROR: tmux session '$SESSION' was not created." >&2
+    exit 1
+  fi
+
+  "$REPO_ROOT/src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/python" \
+    "$REPO_ROOT/src/mujoco_4-1-2_px4_1-17_sim/tools/check_sitl_connection.py" \
+    --seconds "$TIMEOUT" --session "$SESSION" \
+    --px4-mavlink "$PX4_MAVLINK" \
+    --log-directory "$LOG_DIRECTORY/trial_$i"
+
+  echo "Trial $i/$TRIALS: PX4/QGC connections verified."
+  cleanup_session
+done
+
+echo "All $TRIALS trial(s) completed successfully."
