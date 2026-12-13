@@ -1,3 +1,6 @@
 [submodule ".rom_dynamics_rules"]
 	path = .rom_dynamics_rules
 	url = git@github.com:ROM-robotics/rom_dynamics_rules.git
+[submodule ".rom_submodules/map2sim"]
+	path = .rom_submodules/map2sim
+	url = git@github.com:ROM-robotics/map2sim.git
