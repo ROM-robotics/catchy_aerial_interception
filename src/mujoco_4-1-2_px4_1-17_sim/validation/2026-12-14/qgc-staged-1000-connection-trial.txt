@@ -1,0 +1,9 @@
+Log file: /tmp/qgc_takeoff_check/tmux-staged-1000/output_20261214_081834.txt
+Config: /home/mr_robot/Desktop/Git/catchy_aerial_interception/.tmuxinator.yml
+Repository: /home/mr_robot/Desktop/Git/catchy_aerial_interception
+Running 1 trial(s), each for up to 1000 seconds.
+Pane and MAVLink status logs: /tmp/qgc_takeoff_check/tmux-staged-1000/output_20261214_081834_panes
+Waiting for QGC joystick input. Wait for READY before arming/takeoff.
+=== Trial 1/1: starting 'catchy_adapter' ===
+PASS: PX4 heartbeat, attitude, parameter round trip, QGC heartbeat and actuator stream
+READY: QGC manual input is arriving; interactive flight can start

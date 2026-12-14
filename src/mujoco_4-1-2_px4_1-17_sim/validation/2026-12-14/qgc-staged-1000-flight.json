@@ -1,0 +1,460 @@
+{
+  "commands": [
+    {
+      "wall_s": 79.62547313300001,
+      "args": [
+        "takeoff"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 101.57946438999988,
+      "args": [
+        "mode",
+        "posctl"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 108.63967971799957,
+      "args": [
+        "mode",
+        "auto:loiter"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 116.70347372299966,
+      "args": [
+        "land"
+      ],
+      "returncode": 0,
+      "output": ""
+    }
+  ],
+  "requested_trial_seconds": 1000,
+  "ready_wall_s": 76.51613384099983,
+  "minimized_windows": [
+    {
+      "id": "0x1c00027",
+      "is_unmapped": false,
+      "wm_hidden": true
+    },
+    {
+      "id": "0x1a0000b",
+      "is_unmapped": false,
+      "wm_hidden": true
+    }
+  ],
+  "manual_valid_before_focus_change": true,
+  "focus_samples": [
+    {
+      "wall_s": 77.5170412059997,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 79.02095800499956,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 80.05214149299991,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 81.05716472699987,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 82.06357586000013,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 83.06939047299966,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 84.07413460499993,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 85.07936493099987,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 86.08429865200014,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 87.09163985000032,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 88.09653213299953,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 89.1027626340001,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 90.10844629799976,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 91.11508074599988,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 92.12243652199959,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 93.12744301400016,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 94.13410213099996,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 95.14007021399993,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 96.14696614100012,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 97.1518115709996,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 98.15830139900027,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 99.16103610499977,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 100.16714050900009,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 101.17373920699993,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 102.19157941899994,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 103.19847972499974,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 104.20389888600039,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 105.21051502899991,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 106.21784349100017,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 107.2253479609999,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 108.23348210200038,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 109.25425937799992,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 110.26134045500021,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 111.26796936099981,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 112.2735725069997,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 113.28023136800039,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 114.28409150900006,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 115.2908477660003,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 116.29721554699972,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 117.31574275099956,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 118.3222512780003,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 119.32877347999965,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 120.33523906099981,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 121.3411709410002,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 122.34709510500034,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 123.35254574200007,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 124.3601119799996,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 125.3633191099998,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 126.3713149919995,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 127.37752470299984,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 128.38231625699973,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 129.38740219400006,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 130.39379866699983,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 131.39904838199982,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 132.40698126899952,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 133.41320057099983,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 134.42113844199957,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 135.42837003299974,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 136.43380345199967,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 137.44025777200022,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 138.4454735469999,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 139.45138178100024,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 140.45820116699997,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 141.464041145,
+      "test_app_active": true
+    }
+  ],
+  "stopped_after_landing": true,
+  "passed": true,
+  "runtime_log": "/tmp/mujoco_px4_UNvIzZ/log/2026-12-14/01_48_39.ulg",
+  "messages": [
+    {
+      "sim": 0.612,
+      "text": "[logger] logger started (mode=all)"
+    },
+    {
+      "sim": 0.616,
+      "text": "[logger] Start file log (type: full)"
+    },
+    {
+      "sim": 0.616,
+      "text": "[logger] [logger] ./log/2026-12-14/01_48_39.ulg\t"
+    },
+    {
+      "sim": 0.616,
+      "text": "[logger] Opened full log file: ./log/2026-12-14/01_48_39.ulg"
+    },
+    {
+      "sim": 0.62,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.62,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.628,
+      "text": "[px4] Startup script returned successfully"
+    },
+    {
+      "sim": 1.512,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 4.488,
+      "text": "[commander] \u001b[32mReady for takeoff!\u001b[0m"
+    },
+    {
+      "sim": 10.42,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 55.792,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 59.132,
+      "text": "[commander] Armed by internal command\t"
+    },
+    {
+      "sim": 59.132,
+      "text": "[tone_alarm] arming warning"
+    },
+    {
+      "sim": 59.132,
+      "text": "[navigator] Using default takeoff altitude: 2.5 m\t"
+    },
+    {
+      "sim": 60.824,
+      "text": "[commander] Takeoff detected\t"
+    },
+    {
+      "sim": 88.482,
+      "text": "[commander] Landing at current position\t"
+    },
+    {
+      "sim": 93.714,
+      "text": "[commander] Landing detected\t"
+    },
+    {
+      "sim": 95.718,
+      "text": "[commander] Disarmed by landing\t"
+    },
+    {
+      "sim": 95.718,
+      "text": "[tone_alarm] notify neutral"
+    }
+  ],
+  "failsafe_messages": [],
+  "manual_transitions": [
+    {
+      "sim": 0.0,
+      "valid": false
+    },
+    {
+      "sim": 55.116,
+      "valid": true
+    }
+  ],
+  "max_height_m": 2.4984970092773438,
+  "states": [
+    {
+      "sim": 0.348,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 55.124,
+      "nav_state": 2,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 59.132,
+      "nav_state": 17,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 65.492,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 76.568,
+      "nav_state": 2,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 82.11,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 88.494,
+      "nav_state": 18,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 95.718,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    }
+  ],
+  "position_mode_while_armed": true,
+  "background_confirmed_wall_seconds": 63.94699993900031,
+  "cleanup_harness_error": "Command '['bash', '/home/mr_robot/Desktop/Git/catchy_aerial_interception/test_trials', '1', '1000']' timed out after 10 seconds",
+  "completed_1000_seconds": false,
+  "connection_failure_before_intentional_stop": false,
+  "validation_scope": "Startup, actual QGC manual input, takeoff, Hold/Position/Hold, landing/disarm and background continuity using test_trials 1 1000. Intentionally stopped after flight; not a completed 1000-second soak. A harness cleanup timeout was resolved by explicitly stopping the owned checker and tmux session before collecting the ULog."
+}

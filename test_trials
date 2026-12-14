@@ -9,10 +9,19 @@ cd "$REPO_ROOT"
 
 TRIALS="${1:-1}"
 TIMEOUT="${2:-120}"
+REQUIRE_MANUAL_INPUT="${REQUIRE_MANUAL_INPUT:-1}"
 if [[ ! "$TRIALS" =~ ^[1-9][0-9]*$ || ! "$TIMEOUT" =~ ^[1-9][0-9]*$ ]]; then
   echo "Usage: bash test_trials [TRIALS] [TIMEOUT_SEC]" >&2
   echo "TRIALS and TIMEOUT_SEC must be positive integers." >&2
   exit 2
+fi
+if [[ "$REQUIRE_MANUAL_INPUT" != 0 && "$REQUIRE_MANUAL_INPUT" != 1 ]]; then
+  echo "REQUIRE_MANUAL_INPUT must be 0 or 1." >&2
+  exit 2
+fi
+MANUAL_CHECK_ARGS=()
+if [[ "$REQUIRE_MANUAL_INPUT" == 1 ]]; then
+  MANUAL_CHECK_ARGS+=(--require-manual-input)
 fi
 
 CONFIG="$REPO_ROOT/.tmuxinator.yml"
@@ -52,6 +61,9 @@ echo "Config: $CONFIG"
 echo "Repository: $REPO_ROOT"
 echo "Running $TRIALS trial(s), each for up to $TIMEOUT seconds."
 echo "Pane and MAVLink status logs: $LOG_DIRECTORY"
+if [[ "$REQUIRE_MANUAL_INPUT" == 1 ]]; then
+  echo "Waiting for QGC joystick input. Wait for READY before arming/takeoff."
+fi
 PX4_MAVLINK="${PX4_DIRECTORY:-/home/mr_robot/Desktop/PX4-Autopilot}/build/px4_sitl_default/bin/px4-mavlink"
 if [[ ! -x "$PX4_MAVLINK" ]]; then
   echo "ERROR: PX4 MAVLink command not found: $PX4_MAVLINK" >&2
@@ -88,6 +100,7 @@ for ((i = 1; i <= TRIALS; i++)); do
     "$REPO_ROOT/src/mujoco_4-1-2_px4_1-17_sim/tools/check_sitl_connection.py" \
     --seconds "$TIMEOUT" --session "$SESSION" \
     --px4-mavlink "$PX4_MAVLINK" \
+    "${MANUAL_CHECK_ARGS[@]}" \
     --log-directory "$LOG_DIRECTORY/trial_$i"
 
   echo "Trial $i/$TRIALS: PX4/QGC connections verified."

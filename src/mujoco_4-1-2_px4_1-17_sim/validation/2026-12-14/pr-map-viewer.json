@@ -1,0 +1,177 @@
+{
+  "branch": "pr-map",
+  "viewer": true,
+  "acks": [
+    {
+      "sim": 0.0,
+      "stage": "startup",
+      "command": 211,
+      "result": 0
+    },
+    {
+      "sim": 8.008,
+      "stage": "arm",
+      "command": 400,
+      "result": 0
+    },
+    {
+      "sim": 8.472,
+      "stage": "takeoff",
+      "command": 22,
+      "result": 0
+    },
+    {
+      "sim": 19.752,
+      "stage": "position_without_manual",
+      "command": 176,
+      "result": 1
+    },
+    {
+      "sim": 22.754,
+      "stage": "position_with_manual",
+      "command": 176,
+      "result": 0
+    },
+    {
+      "sim": 23.498,
+      "stage": "return_hold",
+      "command": 176,
+      "result": 0
+    },
+    {
+      "sim": 25.49,
+      "stage": "reposition",
+      "command": 192,
+      "result": 0
+    },
+    {
+      "sim": 28.77,
+      "stage": "landing",
+      "command": 21,
+      "result": 0
+    }
+  ],
+  "modes": [
+    {
+      "sim": 0.0,
+      "mode": [
+        4,
+        3
+      ],
+      "stage": "startup"
+    },
+    {
+      "sim": 9.472,
+      "mode": [
+        4,
+        2
+      ],
+      "stage": "takeoff"
+    },
+    {
+      "sim": 14.472,
+      "mode": [
+        4,
+        3
+      ],
+      "stage": "takeoff"
+    },
+    {
+      "sim": 23.474,
+      "mode": [
+        3,
+        0
+      ],
+      "stage": "position_with_manual"
+    },
+    {
+      "sim": 24.474,
+      "mode": [
+        4,
+        3
+      ],
+      "stage": "return_hold"
+    },
+    {
+      "sim": 29.474,
+      "mode": [
+        4,
+        6
+      ],
+      "stage": "landing"
+    },
+    {
+      "sim": 35.474,
+      "mode": [
+        4,
+        3
+      ],
+      "stage": "landing"
+    }
+  ],
+  "messages": [
+    {
+      "sim": 0.0,
+      "text": "[logger] ./log/2026-12-14/00_30_27.ulg\t"
+    },
+    {
+      "sim": 8.008,
+      "text": "Armed by external command\t"
+    },
+    {
+      "sim": 9.712,
+      "text": "Takeoff detected\t"
+    },
+    {
+      "sim": 19.752,
+      "text": "Switching to Position is currently not available\t"
+    },
+    {
+      "sim": 28.77,
+      "text": "Landing at current position\t"
+    },
+    {
+      "sim": 33.25,
+      "text": "Landing detected\t"
+    },
+    {
+      "sim": 35.25,
+      "text": "Disarmed by landing\t"
+    }
+  ],
+  "position_without_manual_ack": 1,
+  "position_with_manual_confirmed": true,
+  "waypoint_delta_ned_m": [
+    4.403036885196343,
+    2.8664338886737823,
+    0.00920867919921875
+  ],
+  "waypoint_reached": true,
+  "landed_and_disarmed": true,
+  "passed": true,
+  "model_git_blob": "153acf34d5aab2b1c6e04c88ec63430db57a9689",
+  "failsafe_flags_at_position_requests": [
+    {
+      "stage": "position_without_manual",
+      "manual_control_signal_lost": true,
+      "local_position_invalid": false,
+      "local_position_invalid_relaxed": false,
+      "global_position_invalid": false,
+      "local_altitude_invalid": false,
+      "attitude_invalid": false,
+      "px4_command_ack_timestamp_s": 19.764,
+      "failsafe_flags_sample_timestamp_s": 19.668
+    },
+    {
+      "stage": "position_with_manual",
+      "manual_control_signal_lost": false,
+      "local_position_invalid": false,
+      "local_position_invalid_relaxed": false,
+      "global_position_invalid": false,
+      "local_altitude_invalid": false,
+      "attitude_invalid": false,
+      "px4_command_ack_timestamp_s": 22.762,
+      "failsafe_flags_sample_timestamp_s": 22.69
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+SIM_DIR="$REPO_ROOT/src/mujoco_4-1-2_px4_1-17_sim"
+export PYTHONPATH=""
+"${PYTHON_BIN:-$SIM_DIR/.venv/bin/python}" "$SIM_DIR/tools/wait_px4_startup.py"
+
+export QSG_NO_VSYNC="${QSG_NO_VSYNC:-1}"
+exec "${QGC_EXECUTABLE:-$REPO_ROOT/QGroundControl.AppImage}"

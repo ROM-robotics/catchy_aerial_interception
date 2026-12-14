@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-14",
+  "branches": {
+    "main": "7d6b1ce0fc2558759c943f4fd96bcc2828de12ef",
+    "pr-map": "f92ce43d03003867228d7730b21c7b2ebb1489a5",
+    "to-pr-map": "17c062af9445788d220e714ab68dc8a6e94565b7"
+  },
+  "finding": "ParameterManager can finish before InitialConnectStateMachine starts waiting for parametersReady. Deferring checker probes alone still fails because PX4 broadcasts startup parameter updates. Waiting for boot >=8s and parameter silence >=2 wall seconds before QGC launch avoids the reproduced race.",
+  "flight_scenarios": {
+    "main-headless": {
+      "passed": true,
+      "report": "main-headless.json",
+      "position_without_manual_ack": 1,
+      "position_with_manual_ack": 0,
+      "waypoint_reached": true,
+      "landed_and_disarmed": true
+    },
+    "pr-map-headless": {
+      "passed": true,
+      "report": "pr-map-headless.json",
+      "position_without_manual_ack": 1,
+      "position_with_manual_ack": 0,
+      "waypoint_reached": true,
+      "landed_and_disarmed": true
+    },
+    "pr-map-viewer": {
+      "passed": true,
+      "report": "pr-map-viewer.json",
+      "position_without_manual_ack": 1,
+      "position_with_manual_ack": 0,
+      "waypoint_reached": true,
+      "landed_and_disarmed": true
+    }
+  },
+  "to_pr_map_comparison": "Catchy model, adapter, config and active transport are identical to pr-map; runtime help route and home origin differ. No separate to-pr-map flight was run.",
+  "historical_telemetry": "historical-telemetry.json",
+  "limitations": [
+    "Initial branch-comparison flight commands and manual input came from a temporary pymavlink client. Follow-up QGC rendering tests used real QGC Virtual Joystick input, with takeoff/land commands from a local client.",
+    "Rendering workaround is validated on this Intel Mesa / XWayland desktop and the bundled QGC AppImage.",
+    "A separate hover accuracy check failed the existing horizontal-error limit; no tuning or physics changes were made.",
+    "User failure logs show slow metadata downloads and no manual input; detailed state ordering was captured in the controlled reproduction. Not every historical simulator poll timeout has an established cause. The launcher avoids the bundled QGC race; it does not patch the QGC binary."
+  ],
+  "additional_hover_check": {
+    "completed_land_and_disarm": true,
+    "passed": false,
+    "max_horizontal_error_m": 0.27093942861795833,
+    "limit_horizontal_error_m": 0.25,
+    "sensor_faults": []
+  },
+  "qgc_rendering_comparison": "qgc-vsync-comparison.json",
+  "fix": {
+    "file": ".rom_tmuxinator/02_catchy_only/01_catchy_only.yml",
+    "setting": "QSG_NO_VSYNC=1 scoped to QGC by default, preserves a nonempty user override",
+    "px4_failsafe_parameters_changed": false,
+    "physics_changed": false,
+    "restart_required": true,
+    "additional_changes": [
+      "test_trials requires QGC MANUAL_CONTROL by default; separate connection checker supports --require-manual-input",
+      "Linux --viewer prefers PYGLFW_LIBRARY_VARIANT=x11 when DISPLAY is available; explicit user override remains supported",
+      "QGC waits for PX4 boot >=8 simulation seconds and parameter silence >=2 wall seconds using payload UDP14030 before launching.",
+      "When checking manual input, checker defers its parameter probe until real QGC manual input has started."
+    ],
+    "files": [
+      ".rom_tmuxinator/02_catchy_only/01_catchy_only.yml",
+      "src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_sitl.sh",
+      "src/mujoco_4-1-2_px4_1-17_sim/tools/check_sitl_connection.py",
+      "test_trials",
+      ".rom_scripts/run_qgc",
+      "src/mujoco_4-1-2_px4_1-17_sim/tools/wait_px4_startup.py"
+    ]
+  },
+  "tmux_qgc_end_to_end": {
+    "passed": true,
+    "report": "tmux-qgc-flight.json",
+    "connection_trial_wall_seconds": 120,
+    "connection_trial_exit_code": 0,
+    "qgc_input_remained_valid": true,
+    "expected_takeoff_height_m": 2.5,
+    "observed_max_height_m": 2.4961280822753906,
+    "position_mode_while_armed": true,
+    "landed_and_disarmed": true,
+    "failsafe_messages": [],
+    "commands": "Local PX4 commander CLI; all manual input and GCS heartbeats came from the bundled QGC AppImage launched by the modified tmux config."
+  },
+  "qgc_background_focus_test": {
+    "passed": true,
+    "report": "qgc-background-flight.json",
+    "profile": "Original QGC profile via the patched root tmux configuration",
+    "manual_valid_before_focus_change": true,
+    "other_linux_app_active_confirmed_seconds": 54.46612525499995,
+    "takeoff_height_m": 2.4983673095703125,
+    "hold_to_position_to_hold": true,
+    "landed_and_disarmed": true,
+    "manual_input_loss_after_initialization": false,
+    "failsafe_messages": [],
+    "connection_trial_wall_seconds": 120,
+    "connection_trial_exit_code": 0,
+    "commands": "Local PX4 commander; manual input and heartbeats from QGC only. Active application checked using xdotool."
+  },
+  "latest_user_failure": "latest-user-failure.json",
+  "unit_tests": {
+    "passed": 81,
+    "failed": 0
+  },
+  "qgc_startup_ordering": "qgc-startup-ordering.json",
+  "latest_production_launcher_validation": {
+    "passed": true,
+    "requested_trial_seconds": 1000,
+    "completed_1000_seconds": false,
+    "ready_wall_s": 76.51613384099983,
+    "background_confirmed_wall_seconds": 63.94699993900031,
+    "max_height_m": 2.4984970092773438,
+    "position_mode_while_armed": true,
+    "manual_transitions": [
+      {
+        "sim": 0.0,
+        "valid": false
+      },
+      {
+        "sim": 55.116,
+        "valid": true
+      }
+    ],
+    "failsafe_messages": [],
+    "connection_failure_before_intentional_stop": false,
+    "validation_scope": "Startup, actual QGC manual input, takeoff, Hold/Position/Hold, landing/disarm and background continuity using test_trials 1 1000. Intentionally stopped after flight; not a completed 1000-second soak. A harness cleanup timeout was resolved by explicitly stopping the owned checker and tmux session before collecting the ULog.",
+    "report": "qgc-staged-1000-flight.json",
+    "landed_and_disarmed": true,
+    "qgc_and_mujoco_wm_hidden_confirmed": true
+  },
+  "previous_minimized_window_validation": {
+    "passed": true,
+    "report": "qgc-minimized-x11.json",
+    "connection_trial_seconds": 90,
+    "qgc_and_mujoco_wm_hidden_confirmed": true,
+    "other_app_active_seconds": 69.91869953999958,
+    "max_takeoff_height_m": 2.498859405517578,
+    "position_mode_while_armed": true,
+    "landed_and_disarmed": true,
+    "manual_input_loss": false,
+    "simulator_poll_timeout": false
+  }
+}

@@ -1,0 +1,10 @@
+Log file: /tmp/qgc_takeoff_check/tmux-trial/output_20261214_071336.txt
+Config: /home/mr_robot/Desktop/Git/catchy_aerial_interception/.tmuxinator.yml
+Repository: /home/mr_robot/Desktop/Git/catchy_aerial_interception
+Running 1 trial(s), each for up to 120 seconds.
+Pane and MAVLink status logs: /tmp/qgc_takeoff_check/tmux-trial/output_20261214_071336_panes
+=== Trial 1/1: starting 'catchy_adapter' ===
+PASS: PX4 heartbeat, attitude, parameter round trip, QGC heartbeat and actuator stream
+PASS: connections remained healthy for the 120s trial
+Trial 1/1: PX4/QGC connections verified.
+All 1 trial(s) completed successfully.

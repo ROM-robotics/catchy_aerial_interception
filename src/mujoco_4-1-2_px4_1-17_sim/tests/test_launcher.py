@@ -30,6 +30,8 @@ import json, os, sys
 from pathlib import Path
 with Path(os.environ["LAUNCHER_CALLS"]).open("a") as stream:
     stream.write(json.dumps(sys.argv[1:]) + "\\n")
+if Path(sys.argv[1]).name == "sitl_transport.py":
+    Path(os.environ["LAUNCHER_CALLS"] + ".viewer-env").write_text(json.dumps(os.environ.get("PYGLFW_LIBRARY_VARIANT")))
 if sys.argv[1] == "-":
     sys.stdin.read()
 elif Path(sys.argv[1]).name == "drone_adapter.py":
@@ -61,6 +63,23 @@ elif Path(sys.argv[1]).name == "drone_adapter.py":
         calls = self.launch("--viewer")
         self.assertEqual(Path(calls[-1][0]).name, "sitl_transport.py")
         self.assertIn("--viewer", calls[-1])
+
+    def test_linux_viewer_prefers_x11_and_keeps_explicit_override(self):
+        self.env["DISPLAY"] = ":99"
+        self.env["OSTYPE"] = "linux-gnu"
+        self.env.pop("PYGLFW_LIBRARY_VARIANT", None)
+        self.launch("--viewer")
+        recorded = Path(str(self.calls) + ".viewer-env")
+        self.assertEqual(json.loads(recorded.read_text()), "x11")
+        self.env["PYGLFW_LIBRARY_VARIANT"] = "wayland"
+        self.launch("--viewer")
+        self.assertEqual(json.loads(recorded.read_text()), "wayland")
+
+    def test_headless_keeps_backend_unset(self):
+        self.env["DISPLAY"] = ":99"
+        self.env.pop("PYGLFW_LIBRARY_VARIANT", None)
+        self.launch("--seconds", "1")
+        self.assertIsNone(json.loads(Path(str(self.calls) + ".viewer-env").read_text()))
 
     def test_relative_equals_paths_survive_px4_directory_change(self):
         calls = self.launch("--generic-hover-test", "--config=models/hex.json",

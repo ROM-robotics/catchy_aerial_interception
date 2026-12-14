@@ -33,6 +33,11 @@ else
 fi
 BRIDGE_ARGS=("$@")
 if $VIEWER; then BRIDGE_ARGS+=(--viewer); fi
+# Match QGC's XWayland backend on Linux desktops. GLFW event processing
+# shares the passive viewer's lock with the SITL stepping loop.
+if $VIEWER && [[ "${OSTYPE:-}" == linux* && -n "${DISPLAY:-}" ]]; then
+  export PYGLFW_LIBRARY_VARIANT="${PYGLFW_LIBRARY_VARIANT:-x11}"
+fi
 HAS_OUTPUT_DIRECTORY=false
 MODEL_ARGS=()
 for ((argument_index = 0; argument_index < ${#BRIDGE_ARGS[@]}; argument_index++)); do

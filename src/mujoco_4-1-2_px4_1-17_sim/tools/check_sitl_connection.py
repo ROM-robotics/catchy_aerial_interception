@@ -13,6 +13,7 @@ from pymavlink import mavutil
 
 
 FRESHNESS_SECONDS = 5.0
+MANUAL_INPUT_FRESHNESS_SECONDS = 0.5
 
 
 def gcs_heartbeat_valid(status: str) -> bool:
@@ -30,6 +31,16 @@ def gcs_heartbeat_valid(status: str) -> bool:
             and heartbeat is not None
             and float(heartbeat.group(1)) < FRESHNESS_SECONDS
         )
+    return False
+
+
+def gcs_manual_control_valid(status: str) -> bool:
+    """Check received stick traffic using PX4's default 0.5-second RC timeout."""
+    for block in re.split(r"instance #\d+:", status):
+        if "UDP (18570, remote port: 14550)" not in block:
+            continue
+        manual = re.search(r"msgid:\s*69,.*?last ([\d.]+)s ago", block)
+        return manual is not None and float(manual.group(1)) < MANUAL_INPUT_FRESHNESS_SECONDS
     return False
 
 
@@ -91,6 +102,7 @@ def check_connection(args) -> None:
     next_check = started
     next_request = started
     ready = False
+    qgc_manual_input_seen = False
     actuator_connected = False
     missing = ["startup"]
     # This is a passive offboard listener, except for a parameter read. It never
@@ -105,7 +117,12 @@ def check_connection(args) -> None:
             now = time.monotonic()
             if message is not None:
                 health.observe(message, now)
-            if health.last_heartbeat is not None and not health.parameter_received and now >= next_request:
+            # An early PARAM_VALUE can start QGC's parameter loader before its
+            # metadata state finishes. Defer our probe until QGC has completed
+            # initial connection and started sending stick input.
+            if (health.last_heartbeat is not None and not health.parameter_received
+                    and now >= next_request
+                    and (not args.require_manual_input or qgc_manual_input_seen)):
                 connection.mav.param_request_read_send(1, 1, b"MAV_SYS_ID", -1)
                 next_request = now + 1.0
             if now < next_check:
@@ -128,6 +145,10 @@ def check_connection(args) -> None:
             missing = health.missing(time.monotonic())
             if result.returncode or not gcs_heartbeat_valid(status):
                 missing.append("QGC heartbeat on UDP 14550")
+            manual_input_available = gcs_manual_control_valid(status)
+            qgc_manual_input_seen = qgc_manual_input_seen or manual_input_available
+            if args.require_manual_input and not manual_input_available:
+                missing.append("QGC MANUAL_CONTROL input on UDP 14550")
             connected_at = bridge_log.rfind("PX4 actuator stream connected")
             timed_out_at = bridge_log.rfind("PX4 actuator stream timed out")
             # Keep state after old startup lines leave tmux's scrollback.
@@ -141,6 +162,8 @@ def check_connection(args) -> None:
             elif not ready:
                 ready = True
                 print("PASS: PX4 heartbeat, attitude, parameter round trip, QGC heartbeat and actuator stream", flush=True)
+                if args.require_manual_input:
+                    print("READY: QGC manual input is arriving; interactive flight can start", flush=True)
         if not ready:
             raise RuntimeError("Startup timed out waiting for: " + ", ".join(missing))
         print(f"PASS: connections remained healthy for the {args.seconds:g}s trial", flush=True)
@@ -155,12 +178,16 @@ def check_connection(args) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=float, required=True)
-    parser.add_argument("--startup-timeout", type=float, default=30.0)
+    parser.add_argument("--startup-timeout", type=float, default=None)
+    parser.add_argument("--require-manual-input", action="store_true",
+                        help="also require fresh QGC stick input before reporting READY")
     parser.add_argument("--connection", default="udpin:127.0.0.1:14540")
     parser.add_argument("--session", required=True)
     parser.add_argument("--px4-mavlink", type=Path, required=True)
     parser.add_argument("--log-directory", type=Path, required=True)
     args = parser.parse_args()
+    if args.startup_timeout is None:
+        args.startup_timeout = 90.0 if args.require_manual_input else 30.0
     if args.seconds <= 0 or args.startup_timeout <= 0:
         parser.error("durations must be positive")
     try:

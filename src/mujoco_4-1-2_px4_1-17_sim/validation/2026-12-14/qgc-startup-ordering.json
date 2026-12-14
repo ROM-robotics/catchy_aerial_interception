@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-14",
+  "setup": "Bundled real QGC with isolated cold cache, metadata HTTP requests held for 30 seconds then failed by a local proxy. Actual PX4/MuJoCo; no synthetic manual input or GCS heartbeat. Commands from diagnostic MAVLink client.",
+  "finding": "ParameterManager can finish before InitialConnectStateMachine starts waiting for parametersReady. Deferring checker probes alone still fails because PX4 broadcasts startup parameter updates. Waiting for boot >=8s and parameter silence >=2 wall seconds before QGC launch avoids the reproduced race.",
+  "cases": {
+    "delayed-start-early-arm": {
+      "runtime_directory": "/tmp/qgc_takeoff_check/delayed-start-early-arm",
+      "qgc_startup_debug_lines": [
+        "     8.395 \"V:1\" Initial load complete - FactSystem.ParameterManager - (ParameterManager::_checkInitialLoadComplete:1332)",
+        "    33.813 _stateRequestParameters - Vehicle.InitialConnectStateMachine - (InitialConnectStateMachine::_requestParameters:389)"
+      ],
+      "qgc_launch_boot_s": null,
+      "manual_transitions": [
+        {
+          "sim": 0.0,
+          "valid": false
+        }
+      ],
+      "valid_manual_samples": 0,
+      "initial_connect_complete": false
+    },
+    "delayed-start-deferred-probe": {
+      "runtime_directory": "/tmp/qgc_takeoff_check/delayed-start-deferred-probe",
+      "qgc_startup_debug_lines": [
+        "     8.067 \"V:1\" Initial load complete - FactSystem.ParameterManager - (ParameterManager::_checkInitialLoadComplete:1332)",
+        "    33.696 _stateRequestParameters - Vehicle.InitialConnectStateMachine - (InitialConnectStateMachine::_requestParameters:389)"
+      ],
+      "qgc_launch_boot_s": null,
+      "manual_transitions": [
+        {
+          "sim": 0.0,
+          "valid": false
+        }
+      ],
+      "valid_manual_samples": 0,
+      "initial_connect_complete": false
+    },
+    "delayed-start-staged-qgc": {
+      "runtime_directory": "/tmp/qgc_takeoff_check/delayed-start-staged-qgc",
+      "qgc_startup_debug_lines": [
+        "    33.802 _stateRequestParameters - Vehicle.InitialConnectStateMachine - (InitialConnectStateMachine::_requestParameters:389)",
+        "    33.831 \"V:1\" Initial load complete - FactSystem.ParameterManager - (ParameterManager::_checkInitialLoadComplete:1332)",
+        "    33.834 _onParametersReady true - Vehicle.InitialConnectStateMachine - (InitialConnectStateMachine::_onParametersReady:437)",
+        "    33.866 Signalling initialConnectComplete - Vehicle.InitialConnectStateMachine - (InitialConnectStateMachine::_signalComplete:524)"
+      ],
+      "qgc_launch_boot_s": 8.004,
+      "manual_transitions": [
+        {
+          "sim": 0.0,
+          "valid": false
+        },
+        {
+          "sim": 40.516,
+          "valid": true
+        }
+      ],
+      "valid_manual_samples": 549,
+      "initial_connect_complete": true
+    }
+  },
+  "scope": "This controlled comparison validates initialConnectComplete and real QGC manual input. Flight and minimized-window validation of the production launcher is recorded separately."
+}

@@ -1,0 +1,420 @@
+[
+  {
+    "file": "2026-12-13 22-58-58.tlog",
+    "origin": [
+      16.8661,
+      96.1950999
+    ],
+    "manual_count": 3673,
+    "position_requests": [
+      {
+        "t": 35.5,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": 0.02
+      }
+    ],
+    "mode_acks": [
+      [
+        35.51,
+        0
+      ]
+    ],
+    "text": [
+      [
+        44.41,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        51.43,
+        "Failsafe activated\t"
+      ],
+      [
+        119.85,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        126.87,
+        "Failsafe activated\t"
+      ]
+    ],
+    "max_manual_gap_s": 4.03
+  },
+  {
+    "file": "2026-12-13 21-37-11.tlog",
+    "origin": [
+      16.8661,
+      96.1950999
+    ],
+    "manual_count": 3970,
+    "position_requests": [
+      {
+        "t": 41.65,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": 0.03
+      },
+      {
+        "t": 74.92,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": 0.03
+      }
+    ],
+    "mode_acks": [
+      [
+        41.67,
+        0
+      ],
+      [
+        74.92,
+        0
+      ]
+    ],
+    "text": [
+      [
+        51.62,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        58.64,
+        "Failsafe activated\t"
+      ],
+      [
+        105.97,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        112.98,
+        "Failsafe activated\t"
+      ],
+      [
+        178.21,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        185.21,
+        "Failsafe activated\t"
+      ]
+    ],
+    "max_manual_gap_s": 4.01
+  },
+  {
+    "file": "2026-12-13 21-31-51.tlog",
+    "origin": [
+      16.8661,
+      96.1950999
+    ],
+    "manual_count": 9960,
+    "position_requests": [
+      {
+        "t": 34.09,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": 0.03
+      },
+      {
+        "t": 408.0,
+        "mode": [
+          4,
+          5
+        ],
+        "manual_age": 0.01
+      }
+    ],
+    "mode_acks": [
+      [
+        34.1,
+        0
+      ],
+      [
+        408.02,
+        0
+      ]
+    ],
+    "text": [
+      [
+        151.02,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        158.05,
+        "Failsafe activated\t"
+      ],
+      [
+        190.18,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        197.2,
+        "Failsafe activated\t"
+      ],
+      [
+        330.06,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        337.08,
+        "Failsafe activated\t"
+      ]
+    ],
+    "max_manual_gap_s": 3.01
+  },
+  {
+    "file": "2026-12-13 20-59-25.tlog",
+    "origin": [
+      16.8661,
+      96.1950999
+    ],
+    "manual_count": 0,
+    "position_requests": [],
+    "mode_acks": [],
+    "text": [],
+    "max_manual_gap_s": 0
+  },
+  {
+    "file": "2026-12-13 20-56-11.tlog",
+    "origin": [
+      16.8661,
+      96.1950999
+    ],
+    "manual_count": 2891,
+    "position_requests": [
+      {
+        "t": 23.33,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": 0.04
+      }
+    ],
+    "mode_acks": [
+      [
+        23.34,
+        0
+      ]
+    ],
+    "text": [
+      [
+        42.68,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        49.7,
+        "Failsafe activated\t"
+      ],
+      [
+        136.87,
+        "Failsafe activated: entering Hold for 5 seconds\t"
+      ],
+      [
+        143.06,
+        "Failsafe activated\t"
+      ]
+    ],
+    "max_manual_gap_s": 5.01
+  },
+  {
+    "file": "2026-12-13 20-53-33.tlog",
+    "origin": [
+      16.852642,
+      96.1839499
+    ],
+    "manual_count": 0,
+    "position_requests": [
+      {
+        "t": 45.68,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 55.67,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 63.93,
+        "mode": [
+          2,
+          0
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 70.47,
+        "mode": [
+          4,
+          3
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 74.72,
+        "mode": [
+          4,
+          6
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 178.28,
+        "mode": [
+          4,
+          4
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 182.73,
+        "mode": [
+          4,
+          6
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 428.32,
+        "mode": [
+          4,
+          4
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 581.2,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": null
+      }
+    ],
+    "mode_acks": [
+      [
+        45.7,
+        1
+      ],
+      [
+        55.68,
+        1
+      ],
+      [
+        63.95,
+        1
+      ],
+      [
+        70.47,
+        0
+      ],
+      [
+        74.72,
+        0
+      ],
+      [
+        178.28,
+        1
+      ],
+      [
+        182.73,
+        0
+      ],
+      [
+        428.33,
+        1
+      ],
+      [
+        581.22,
+        1
+      ]
+    ],
+    "text": [
+      [
+        45.7,
+        "Switching to Position is currently not available\t"
+      ],
+      [
+        55.68,
+        "Switching to Position is currently not available\t"
+      ],
+      [
+        581.22,
+        "Switching to Position is currently not available\t"
+      ]
+    ],
+    "max_manual_gap_s": 0
+  },
+  {
+    "file": "2026-12-13 20-42-33.tlog",
+    "origin": [
+      16.852642,
+      96.1839499
+    ],
+    "manual_count": 0,
+    "position_requests": [
+      {
+        "t": 80.98,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": null
+      },
+      {
+        "t": 92.58,
+        "mode": [
+          3,
+          0
+        ],
+        "manual_age": null
+      }
+    ],
+    "mode_acks": [
+      [
+        81.0,
+        1
+      ],
+      [
+        92.59,
+        1
+      ]
+    ],
+    "text": [
+      [
+        81.0,
+        "Switching to Position is currently not available\t"
+      ],
+      [
+        92.59,
+        "Switching to Position is currently not available\t"
+      ]
+    ],
+    "max_manual_gap_s": 0
+  },
+  {
+    "file": "2026-12-13 20-40-12.tlog",
+    "origin": [
+      16.852642,
+      96.1839499
+    ],
+    "manual_count": 112,
+    "position_requests": [],
+    "mode_acks": [],
+    "text": [],
+    "max_manual_gap_s": 1.99
+  }
+]

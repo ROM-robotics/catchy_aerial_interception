@@ -1,0 +1,582 @@
+{
+  "commands": [
+    {
+      "wall_s": 25.168085173000236,
+      "args": [
+        "takeoff"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 48.10590722999996,
+      "args": [
+        "mode",
+        "posctl"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 55.15567857099995,
+      "args": [
+        "mode",
+        "auto:loiter"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 62.00445086300033,
+      "args": [
+        "land"
+      ],
+      "returncode": 0,
+      "output": ""
+    }
+  ],
+  "manual_valid_before_focus_change": true,
+  "focus_samples": [
+    {
+      "wall_s": 20.01469513100028,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 21.149473986999965,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 22.15350663700019,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 23.157663612000306,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 24.161788827000237,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 25.168085173000236,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 26.19784453300008,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 27.20250624800019,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 28.206546475000323,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 29.211449180000272,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 30.217969946000267,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 31.222968759000196,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 32.2280513390001,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 33.232880467000086,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 34.23941297600004,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 35.24389650400008,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 36.24771300500015,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 37.251902554000026,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 38.255833404999976,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 39.26249956099991,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 40.26769916100011,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 41.27232082899991,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 42.27661732200022,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 43.280694222999955,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 44.28523375800023,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 45.28991932500003,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 46.29605179000009,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 47.300503225000284,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 48.320837166000274,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 49.32620242200028,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 50.331764682000085,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 51.3359737159999,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 52.341817320000246,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 53.347045922000234,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 54.35054082700026,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 55.370378368000274,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 56.3750034640002,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 57.37982535500032,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 58.385734999000306,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 59.38883690300008,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 60.39448710700026,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 61.400218210000276,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 62.417431422999925,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 63.42236522500025,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 64.42703574999996,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 65.43298172200002,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 66.43896027900018,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 67.4448211429999,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 68.44896535499993,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 69.45385015900001,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 70.45881622100023,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 71.467990138,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 72.47278975300014,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 73.47656727499998,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 74.48082038600023,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 75.48514006100004,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 76.49088789899997,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 77.49713088599992,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 78.50129677299992,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 79.50648507699998,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 80.51195054600021,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 81.520188813,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 82.52516529700006,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 83.53172918700011,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 84.5374093610003,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 85.54256926500011,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 86.54894514800026,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 87.55665086599993,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 88.563912308,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 89.57081939799991,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 90.57733221900025,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 91.58313207500032,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 92.58820493400026,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 93.59539735899989,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 94.5983441620001,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 95.6037675890002,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 96.60690976000024,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 97.6138211550001,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 98.62050156100031,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 99.62631637499999,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 100.63207284700002,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 101.63709146600013,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 102.64279251000016,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 103.64794160400015,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 104.65299984400008,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 105.65763809300006,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 106.66277434199992,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 107.66963360799991,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 108.67604865500016,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 109.68117606700025,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 110.6867246830002,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 111.69340780700031,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 112.69841979500006,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 113.70411527400029,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 114.71118147800007,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 115.71684196000024,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 116.72270527,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 117.72990153499995,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 118.73508888800006,
+      "test_app_active": false
+    },
+    {
+      "wall_s": 119.74065701500012,
+      "test_app_active": false
+    }
+  ],
+  "trial_exit_code": 0,
+  "runtime_log": "/tmp/mujoco_px4_Qnwu1T/log/2026-12-14/00_56_52.ulg",
+  "messages": [
+    {
+      "sim": 0.588,
+      "text": "[logger] logger started (mode=all)"
+    },
+    {
+      "sim": 0.592,
+      "text": "[logger] Start file log (type: full)"
+    },
+    {
+      "sim": 0.592,
+      "text": "[logger] [logger] ./log/2026-12-14/00_56_52.ulg\t"
+    },
+    {
+      "sim": 0.592,
+      "text": "[logger] Opened full log file: ./log/2026-12-14/00_56_52.ulg"
+    },
+    {
+      "sim": 0.6,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.6,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.608,
+      "text": "[px4] Startup script returned successfully"
+    },
+    {
+      "sim": 0.896,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 1.476,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 4.52,
+      "text": "[commander] \u001b[32mReady for takeoff!\u001b[0m"
+    },
+    {
+      "sim": 16.46,
+      "text": "[commander] Armed by internal command\t"
+    },
+    {
+      "sim": 16.46,
+      "text": "[tone_alarm] arming warning"
+    },
+    {
+      "sim": 16.46,
+      "text": "[navigator] Using default takeoff altitude: 2.5 m\t"
+    },
+    {
+      "sim": 18.152,
+      "text": "[commander] Takeoff detected\t"
+    },
+    {
+      "sim": 45.164,
+      "text": "[commander] Landing at current position\t"
+    },
+    {
+      "sim": 50.264,
+      "text": "[commander] Landing detected\t"
+    },
+    {
+      "sim": 52.268,
+      "text": "[commander] Disarmed by landing\t"
+    },
+    {
+      "sim": 52.268,
+      "text": "[tone_alarm] notify neutral"
+    }
+  ],
+  "failsafe_messages": [],
+  "manual_transitions": [
+    {
+      "sim": 0.0,
+      "valid": false
+    },
+    {
+      "sim": 3.112,
+      "valid": true
+    }
+  ],
+  "max_height_m": 2.4983673095703125,
+  "states": [
+    {
+      "sim": 0.32,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 3.116,
+      "nav_state": 2,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 16.46,
+      "nav_state": 17,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 22.822,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 34.318,
+      "nav_state": 2,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 39.836,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 45.176,
+      "nav_state": 18,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 52.268,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    }
+  ],
+  "position_mode_while_armed": true,
+  "passed": true,
+  "background_confirmed_wall_seconds": 54.46612525499995
+}

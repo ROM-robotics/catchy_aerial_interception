@@ -189,7 +189,7 @@ Default config၊ local venv၊ viewer routing၊ spaces ပါသော relativ
 cd ~/Desktop/Git/catchy_aerial_interception
 export PX4_DIRECTORY="$HOME/Desktop/PX4-Autopilot"
 export QGC_EXECUTABLE="$HOME/Documents/QGroundControl-x86_64.AppImage"
-tmuxinator start -p .tmuxinator/02_catchy_only/01_catchy_only.yml
+tmuxinator start -p .rom_tmuxinator/02_catchy_only/01_catchy_only.yml
 ```
 
 Session သည် `catchy_adapter`၊ windows များသည် `CatchyDrone`, `qgc` ဖြစ်သည်။
@@ -214,6 +214,16 @@ deactivate
 Checker သည် QGC ၏ UDP `14550` socket ကို မယူဘဲ offboard UDP `14540` မှ နားထောင်သည်။
 PASS ဖြစ်ရန် PX4 heartbeat၊ attitude telemetry၊ `MAV_SYS_ID` response၊
 QGC heartbeat နှင့် actuator stream အားလုံး လိုသည်။ QGC မဖွင့်လျှင် မအောင်ပါ။
+
+`test_trials` သည် ယခု QGC manual input ရောက်မှ `READY` ပြသည်။ `READY` ပြပြီးမှ
+arm/takeoff လုပ်ပါ။ `check_sitl_connection.py` ကို သီးခြား run လျှင်
+`--require-manual-input` ဖြင့် manual check ကို ဖွင့်နိုင်သည်။
+ဒီ PASS သည် Hold → Position ပြောင်းနိုင်မှုကို အလိုအလျောက် မစမ်းပါ။
+Takeoff ပြတ်တောက်ခြင်း၊ Position mode ပြောင်းမရခြင်းအတွက်
+[QGC startup ပြင်ဆင်ချက်နှင့် ပြန်စစ်နည်း](03_position_mode_diagnosis.md) ကို ကြည့်ပါ။
+လက်ရှိ tmux QGC pane သည် `.rom_scripts/run_qgc` ဖြင့် PX4 startup parameter
+updates ငြိမ်ပြီးမှ QGC ဖွင့်သည်။ `QSG_NO_VSYNC=1` ကိုလည်း default ထည့်ထားသည်။
+Manual check ဖွင့်ထားလျှင် checker က QGC input မစမီ parameter probe မပို့ပါ။
 
 ```bash
 # CLI: stop the simulation session

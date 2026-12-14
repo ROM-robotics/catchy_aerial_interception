@@ -1,0 +1,182 @@
+{
+  "commands": [
+    {
+      "wall_s": 25.016977875999828,
+      "args": [
+        "takeoff"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 48.07387255699996,
+      "args": [
+        "mode",
+        "posctl"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 55.09095646799983,
+      "args": [
+        "mode",
+        "auto:loiter"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 62.11056393900003,
+      "args": [
+        "land"
+      ],
+      "returncode": 0,
+      "output": ""
+    }
+  ],
+  "trial_exit_code": 0,
+  "runtime_log": "/tmp/mujoco_px4_9il0Rg/log/2026-12-14/00_43_40.ulg",
+  "messages": [
+    {
+      "sim": 0.564,
+      "text": "[logger] logger started (mode=all)"
+    },
+    {
+      "sim": 0.564,
+      "text": "[logger] Start file log (type: full)"
+    },
+    {
+      "sim": 0.564,
+      "text": "[logger] [logger] ./log/2026-12-14/00_43_40.ulg\t"
+    },
+    {
+      "sim": 0.564,
+      "text": "[logger] Opened full log file: ./log/2026-12-14/00_43_40.ulg"
+    },
+    {
+      "sim": 0.572,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.572,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.58,
+      "text": "[px4] Startup script returned successfully"
+    },
+    {
+      "sim": 0.94,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 1.464,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 4.428,
+      "text": "[commander] \u001b[32mReady for takeoff!\u001b[0m"
+    },
+    {
+      "sim": 16.236,
+      "text": "[commander] Armed by internal command\t"
+    },
+    {
+      "sim": 16.236,
+      "text": "[navigator] Using default takeoff altitude: 2.5 m\t"
+    },
+    {
+      "sim": 16.236,
+      "text": "[tone_alarm] arming warning"
+    },
+    {
+      "sim": 17.916,
+      "text": "[commander] Takeoff detected\t"
+    },
+    {
+      "sim": 45.788,
+      "text": "[commander] Landing at current position\t"
+    },
+    {
+      "sim": 50.948,
+      "text": "[commander] Landing detected\t"
+    },
+    {
+      "sim": 52.952,
+      "text": "[commander] Disarmed by landing\t"
+    },
+    {
+      "sim": 52.952,
+      "text": "[tone_alarm] notify neutral"
+    }
+  ],
+  "failsafe_messages": [],
+  "manual_transitions": [
+    {
+      "sim": 0.0,
+      "valid": false
+    },
+    {
+      "sim": 2.912,
+      "valid": true
+    }
+  ],
+  "max_height_m": 2.4961280822753906,
+  "states": [
+    {
+      "sim": 0.3,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 2.916,
+      "nav_state": 2,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 16.236,
+      "nav_state": 17,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 22.594,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 34.474,
+      "nav_state": 2,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 40.16,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 45.8,
+      "nav_state": 18,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 52.952,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    }
+  ],
+  "position_mode_while_armed": true,
+  "passed": true,
+  "expected_takeoff_height_m": 2.5,
+  "takeoff_height_tolerance_m": 0.2,
+  "takeoff_height_reached": true,
+  "manual_input_remained_valid": true
+}

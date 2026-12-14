@@ -1,0 +1,477 @@
+{
+  "commands": [
+    {
+      "wall_s": 25.079320285999984,
+      "args": [
+        "takeoff"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 48.0458268540001,
+      "args": [
+        "mode",
+        "posctl"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 55.102538628000275,
+      "args": [
+        "mode",
+        "auto:loiter"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "wall_s": 62.161105085000145,
+      "args": [
+        "land"
+      ],
+      "returncode": 0,
+      "output": ""
+    }
+  ],
+  "minimized_windows": [
+    {
+      "id": "0x1e0000b",
+      "is_unmapped": false,
+      "wm_hidden": true
+    },
+    {
+      "id": "0x1a00027",
+      "is_unmapped": false,
+      "wm_hidden": true
+    }
+  ],
+  "manual_valid_before_focus_change": true,
+  "focus_samples": [
+    {
+      "wall_s": 20.01676864700039,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 21.455465674000152,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 22.460506770000393,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 23.46702972700041,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 24.47403711600009,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 25.503676183000152,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 26.50974094000003,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 27.514936062000288,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 28.520967653000298,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 29.52644614100018,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 30.53346848800038,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 31.53962002900016,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 32.546560648000195,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 33.553128913000364,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 34.55998610100005,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 35.56669143199997,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 36.57231110600014,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 37.57756721500027,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 38.58409868000035,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 39.59113821600022,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 40.59929490400009,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 41.604608912,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 42.61124918300038,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 43.61883435200025,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 44.62314719699998,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 45.62853704500003,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 46.63358476400026,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 47.64088173500022,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 48.6580148930002,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 49.66502824600002,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 50.673040890000266,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 51.67994387500039,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 52.684239296000214,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 53.69041186300001,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 54.69647996399999,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 55.721067229000255,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 56.724892272000034,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 57.73317379500031,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 58.740813334999984,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 59.74567500500007,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 60.75105997500032,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 61.756130442000085,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 62.77527954800007,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 63.77975363200039,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 64.78709739600026,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 65.7921696860003,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 66.79907203600033,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 67.80530063100014,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 68.81165153500024,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 69.81712238600039,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 70.8230500300001,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 71.82759253800032,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 72.8346680120003,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 73.84041484299996,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 74.8465621360001,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 75.85314590600001,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 76.85901789800027,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 77.86391896100031,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 78.87043851900034,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 79.87734725200016,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 80.88241902400023,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 81.88805484400018,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 82.89289079800028,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 83.90010216400015,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 84.90570903900016,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 85.91199192300019,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 86.91632737700002,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 87.92163401500011,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 88.92913148200023,
+      "test_app_active": true
+    },
+    {
+      "wall_s": 89.93546818699997,
+      "test_app_active": true
+    }
+  ],
+  "trial_exit_code": 0,
+  "runtime_log": "/tmp/mujoco_px4_Yt2rEy/log/2026-12-14/01_13_37.ulg",
+  "messages": [
+    {
+      "sim": 0.572,
+      "text": "[logger] logger started (mode=all)"
+    },
+    {
+      "sim": 0.572,
+      "text": "[logger] Start file log (type: full)"
+    },
+    {
+      "sim": 0.572,
+      "text": "[logger] [logger] ./log/2026-12-14/01_13_37.ulg\t"
+    },
+    {
+      "sim": 0.572,
+      "text": "[logger] Opened full log file: ./log/2026-12-14/01_13_37.ulg"
+    },
+    {
+      "sim": 0.58,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.58,
+      "text": "[mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)"
+    },
+    {
+      "sim": 0.588,
+      "text": "[px4] Startup script returned successfully"
+    },
+    {
+      "sim": 1.004,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 1.456,
+      "text": "[mavlink] partner IP: 127.0.0.1"
+    },
+    {
+      "sim": 4.432,
+      "text": "[commander] \u001b[32mReady for takeoff!\u001b[0m"
+    },
+    {
+      "sim": 16.948,
+      "text": "[commander] Armed by internal command\t"
+    },
+    {
+      "sim": 16.948,
+      "text": "[navigator] Using default takeoff altitude: 2.5 m\t"
+    },
+    {
+      "sim": 16.948,
+      "text": "[tone_alarm] arming warning"
+    },
+    {
+      "sim": 18.64,
+      "text": "[commander] Takeoff detected\t"
+    },
+    {
+      "sim": 46.272,
+      "text": "[commander] Landing at current position\t"
+    },
+    {
+      "sim": 51.36,
+      "text": "[commander] Landing detected\t"
+    },
+    {
+      "sim": 53.364,
+      "text": "[commander] Disarmed by landing\t"
+    },
+    {
+      "sim": 53.364,
+      "text": "[tone_alarm] notify neutral"
+    }
+  ],
+  "failsafe_messages": [],
+  "manual_transitions": [
+    {
+      "sim": 0.0,
+      "valid": false
+    },
+    {
+      "sim": 2.912,
+      "valid": true
+    }
+  ],
+  "max_height_m": 2.498859405517578,
+  "states": [
+    {
+      "sim": 0.316,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 2.92,
+      "nav_state": 2,
+      "armed": 1,
+      "failsafe": false
+    },
+    {
+      "sim": 16.948,
+      "nav_state": 17,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 23.306,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 35.126,
+      "nav_state": 2,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 40.668,
+      "nav_state": 4,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 46.284,
+      "nav_state": 18,
+      "armed": 2,
+      "failsafe": false
+    },
+    {
+      "sim": 53.364,
+      "nav_state": 4,
+      "armed": 1,
+      "failsafe": false
+    }
+  ],
+  "position_mode_while_armed": true,
+  "passed": true,
+  "background_confirmed_wall_seconds": 69.91869953999958,
+  "simulator_poll_timeout_observed": false,
+  "connection_trial_seconds": 90,
+  "viewer_backend": "X11 via PYGLFW_LIBRARY_VARIANT default; MuJoCo window was visible in the X11 window tree and then marked HIDDEN by the window manager"
+}

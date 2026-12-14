@@ -1,0 +1,23 @@
+{
+  "source_log": "/tmp/mujoco_px4_UY40OF/log/2026-12-14/01_00_01.ulg",
+  "workspace_pane_logs": "output_20261214_072956_panes",
+  "manual_input_ever_valid": false,
+  "mode_rejections": [
+    {
+      "sim_s": 33.77,
+      "command": 176,
+      "result": 1,
+      "manual_control_signal_lost": true,
+      "gcs_connection_lost": false,
+      "attitude_invalid": false,
+      "local_position_invalid": false,
+      "global_position_invalid": false
+    }
+  ],
+  "sensor_timeouts": [
+    {
+      "sim_s": 47.372,
+      "message": "[simulator_mavlink] poll timeout 0, 22"
+    }
+  ]
+}

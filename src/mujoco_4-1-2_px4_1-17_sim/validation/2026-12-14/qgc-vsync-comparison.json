@@ -1,0 +1,385 @@
+{
+  "default-viewer": {
+    "qsg_no_vsync": false,
+    "render_loop": "default",
+    "max_relative_altitude_m": 2.998,
+    "takeoff_reached": true,
+    "landed_and_disarmed": true,
+    "manual_transitions": [
+      {
+        "sim": 0.0,
+        "valid": false
+      },
+      {
+        "sim": 38.912,
+        "valid": true
+      },
+      {
+        "sim": 39.112,
+        "valid": false
+      },
+      {
+        "sim": 40.276,
+        "valid": true
+      },
+      {
+        "sim": 40.684,
+        "valid": false
+      },
+      {
+        "sim": 41.052,
+        "valid": true
+      },
+      {
+        "sim": 41.452,
+        "valid": false
+      },
+      {
+        "sim": 42.608,
+        "valid": true
+      },
+      {
+        "sim": 43.016,
+        "valid": false
+      },
+      {
+        "sim": 43.412,
+        "valid": true
+      },
+      {
+        "sim": 43.812,
+        "valid": false
+      },
+      {
+        "sim": 44.216,
+        "valid": true
+      },
+      {
+        "sim": 44.616,
+        "valid": false
+      },
+      {
+        "sim": 45.808,
+        "valid": true
+      },
+      {
+        "sim": 46.208,
+        "valid": false
+      },
+      {
+        "sim": 47.376,
+        "valid": true
+      },
+      {
+        "sim": 47.776,
+        "valid": false
+      },
+      {
+        "sim": 48.944,
+        "valid": true
+      },
+      {
+        "sim": 49.344,
+        "valid": false
+      },
+      {
+        "sim": 49.732,
+        "valid": true
+      },
+      {
+        "sim": 50.132,
+        "valid": false
+      },
+      {
+        "sim": 51.296,
+        "valid": true
+      },
+      {
+        "sim": 51.696,
+        "valid": false
+      },
+      {
+        "sim": 52.068,
+        "valid": true
+      },
+      {
+        "sim": 52.468,
+        "valid": false
+      },
+      {
+        "sim": 52.844,
+        "valid": true
+      }
+    ],
+    "failsafe_messages": [
+      {
+        "sim": 39.324,
+        "text": "[failsafe] Failsafe activated: entering Hold for 5 seconds\t"
+      },
+      {
+        "sim": 44.328,
+        "text": "[failsafe] Failsafe activated\t"
+      }
+    ],
+    "passed": false
+  },
+  "basic-viewer": {
+    "qsg_no_vsync": false,
+    "render_loop": "basic",
+    "max_relative_altitude_m": 1.737,
+    "takeoff_reached": false,
+    "landed_and_disarmed": true,
+    "manual_transitions": [
+      {
+        "sim": 0.0,
+        "valid": false
+      },
+      {
+        "sim": 3.912,
+        "valid": true
+      },
+      {
+        "sim": 5.62,
+        "valid": false
+      },
+      {
+        "sim": 6.024,
+        "valid": true
+      },
+      {
+        "sim": 6.424,
+        "valid": false
+      },
+      {
+        "sim": 6.8,
+        "valid": true
+      },
+      {
+        "sim": 7.2,
+        "valid": false
+      },
+      {
+        "sim": 8.34,
+        "valid": true
+      },
+      {
+        "sim": 8.748,
+        "valid": false
+      },
+      {
+        "sim": 9.12,
+        "valid": true
+      },
+      {
+        "sim": 9.52,
+        "valid": false
+      },
+      {
+        "sim": 9.9,
+        "valid": true
+      },
+      {
+        "sim": 10.3,
+        "valid": false
+      },
+      {
+        "sim": 10.672,
+        "valid": true
+      },
+      {
+        "sim": 11.072,
+        "valid": false
+      },
+      {
+        "sim": 11.444,
+        "valid": true
+      },
+      {
+        "sim": 11.844,
+        "valid": false
+      },
+      {
+        "sim": 12.216,
+        "valid": true
+      },
+      {
+        "sim": 12.616,
+        "valid": false
+      },
+      {
+        "sim": 13.012,
+        "valid": true
+      },
+      {
+        "sim": 13.412,
+        "valid": false
+      },
+      {
+        "sim": 13.8,
+        "valid": true
+      },
+      {
+        "sim": 14.2,
+        "valid": false
+      },
+      {
+        "sim": 14.604,
+        "valid": true
+      },
+      {
+        "sim": 15.004,
+        "valid": false
+      },
+      {
+        "sim": 15.388,
+        "valid": true
+      },
+      {
+        "sim": 15.788,
+        "valid": false
+      },
+      {
+        "sim": 16.176,
+        "valid": true
+      },
+      {
+        "sim": 16.576,
+        "valid": false
+      },
+      {
+        "sim": 16.96,
+        "valid": true
+      },
+      {
+        "sim": 18.14,
+        "valid": false
+      },
+      {
+        "sim": 18.512,
+        "valid": true
+      },
+      {
+        "sim": 18.912,
+        "valid": false
+      },
+      {
+        "sim": 19.28,
+        "valid": true
+      },
+      {
+        "sim": 19.68,
+        "valid": false
+      },
+      {
+        "sim": 20.052,
+        "valid": true
+      },
+      {
+        "sim": 20.452,
+        "valid": false
+      },
+      {
+        "sim": 21.61,
+        "valid": true
+      },
+      {
+        "sim": 22.01,
+        "valid": false
+      },
+      {
+        "sim": 23.19,
+        "valid": true
+      },
+      {
+        "sim": 23.59,
+        "valid": false
+      },
+      {
+        "sim": 24.746,
+        "valid": true
+      },
+      {
+        "sim": 25.146,
+        "valid": false
+      },
+      {
+        "sim": 25.538,
+        "valid": true
+      },
+      {
+        "sim": 25.938,
+        "valid": false
+      },
+      {
+        "sim": 27.098,
+        "valid": true
+      },
+      {
+        "sim": 27.498,
+        "valid": false
+      },
+      {
+        "sim": 27.902,
+        "valid": true
+      },
+      {
+        "sim": 28.302,
+        "valid": false
+      },
+      {
+        "sim": 29.514,
+        "valid": true
+      },
+      {
+        "sim": 29.914,
+        "valid": false
+      },
+      {
+        "sim": 31.094,
+        "valid": true
+      },
+      {
+        "sim": 31.494,
+        "valid": false
+      },
+      {
+        "sim": 31.874,
+        "valid": true
+      },
+      {
+        "sim": 32.274,
+        "valid": false
+      }
+    ],
+    "failsafe_messages": [
+      {
+        "sim": 20.684,
+        "text": "[failsafe] Failsafe activated: entering Hold for 5 seconds\t"
+      },
+      {
+        "sim": 25.69,
+        "text": "[failsafe] Failsafe activated\t"
+      }
+    ],
+    "passed": false
+  },
+  "no-vsync-viewer": {
+    "qsg_no_vsync": true,
+    "render_loop": "default",
+    "max_relative_altitude_m": 2.997,
+    "takeoff_reached": true,
+    "landed_and_disarmed": true,
+    "manual_transitions": [
+      {
+        "sim": 0.0,
+        "valid": false
+      },
+      {
+        "sim": 3.908,
+        "valid": true
+      }
+    ],
+    "failsafe_messages": [],
+    "passed": true
+  }
+}
