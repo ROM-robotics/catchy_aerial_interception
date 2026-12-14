@@ -225,6 +225,9 @@ class FollowViewer:
             self.stop.set()
             if self.worker is not None:
                 self.worker.join()
+            video = getattr(self.transport, "video", None)
+            if video is not None:
+                video.close()
             if self.context is not None:
                 self.context.free()
             self.scene = None

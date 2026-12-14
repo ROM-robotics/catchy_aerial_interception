@@ -1,0 +1,21 @@
+# Start: tmuxinator start -p .rom_tmuxinator/02_catchy_only/01_catchy_with_video_stream.yml
+# Stop: tmux kill-session -t catchy_adapter
+# QGC Video Source: UDP h.264 Video Stream, UDP port: 5600
+# Python/OpenCV receiver: UDP port 5601
+name: catchy_adapter
+root: ~/Desktop/Git/catchy_aerial_interception
+startup_window: CatchyDrone
+windows:
+  - CatchyDrone:
+      panes:
+        - >-
+          export PYTHONPATH="" &&
+          export PX4_HOME_LAT="16.852642" &&
+          export PX4_HOME_LON="96.183950" &&
+          export PX4_HOME_ALT="50" &&
+          source src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/activate &&
+          bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_sitl.sh --viewer --video;
+          deactivate
+  - qgc:
+      panes:
+        - 'bash .rom_scripts/run_qgc'

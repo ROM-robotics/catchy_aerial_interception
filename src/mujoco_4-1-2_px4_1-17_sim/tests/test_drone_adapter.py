@@ -19,11 +19,12 @@ from rom_px4_mujoco_adapter.frame_conversion import quaternion_to_rotation_matri
 
 class DroneAdapterTests(unittest.TestCase):
     def model_assets(self, config):
-        # XML strings have no source directory for resolving file-backed textures.
+        # XML strings have no source directory for resolving textures/includes.
         path = Path(config.model_path)
+        tree = ET.parse(path)
         return {
-            Path(texture.attrib["file"]).name: (path.parent / texture.attrib["file"]).read_bytes()
-            for texture in ET.parse(path).findall("./asset/texture[@file]")
+            Path(asset.attrib["file"]).name: (path.parent / asset.attrib["file"]).read_bytes()
+            for asset in tree.findall("./asset/texture[@file]") + tree.findall(".//include[@file]")
         }
 
     def load(self, filename="catchy.json", **changes):

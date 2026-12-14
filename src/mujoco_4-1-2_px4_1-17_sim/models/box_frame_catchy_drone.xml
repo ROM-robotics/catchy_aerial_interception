@@ -13,6 +13,12 @@
   </visual>
 
   <asset>
+    <!-- Procedural sky background for the upward camera and flight viewer. -->
+    <texture name="day_sky" type="skybox" builtin="gradient"
+             rgb1="0.18 0.45 0.80" rgb2="0.75 0.88 1.0"
+             width="512" height="3072"/>
+    <material name="cloud_mat" rgba="0.96 0.98 1.0 0.88"
+              emission="0.65" specular="0" shininess="0"/>
     <material name="frame_mat" rgba="0.14 0.14 0.16 1" specular="0.4" shininess="0.3"/>
     <material name="joint_mat" rgba="0.72 0.74 0.78 1" specular="0.2" shininess="0.2"/>
     <material name="arm_mat" rgba="0.55 0.58 0.62 1" specular="0.3" shininess="0.25"/>
@@ -99,7 +105,13 @@
 
       <!-- Optional top mount/sensor pod -->
       <geom name="top_pod" type="cylinder" pos="0 0 0.25" size="0.045 0.025" material="joint_mat" mass="0.1"/>
+      <!-- Camera looks along local -Z; a half-turn about X points it body-up.
+           Optical centre sits above the existing pod. No extra physics mass. -->
+      <camera name="upward" mode="fixed" pos="0 0 0.285"
+              quat="0 1 0 0" fovy="90"/>
     </body>
+    <!-- Finite world-fixed landmarks: unlike the skybox, these show parallax. -->
+    <include file="cloud_layer.xml"/>
   </worldbody>
 
   <!-- Simple upward force actuators at each rotor site (replace/extend with custom thrust + yaw torque plugin/controller) -->

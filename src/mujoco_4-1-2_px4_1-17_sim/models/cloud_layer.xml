@@ -1,0 +1,547 @@
+<mujocoinclude>
+  <!-- Stylized stationary clouds, 85-110 m above the world origin.
+       Visual only: no joints, collision contacts, or drone mass changes.
+       Deterministic irregular placement covers roughly +/- 320 m. -->
+  <body name="cloud_layer">
+    <!-- Cloud 0,0 -->
+    <geom name="cloud_0_0_0" type="ellipsoid" pos="-309.74 -316.06 102.02"
+          size="11.03 6.79 2.12" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_0_1" type="ellipsoid" pos="-299.55 -314.37 102.53"
+          size="12.73 8.49 2.97" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_0_2" type="ellipsoid" pos="-289.37 -316.91 102.87"
+          size="10.19 6.79 2.55" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_0_3" type="ellipsoid" pos="-301.25 -322.85 102.19"
+          size="9.34 5.94 2.21" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_0_4" type="ellipsoid" pos="-297.01 -309.27 103.21"
+          size="8.49 5.94 2.55" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 1,0 -->
+    <geom name="cloud_1_0_0" type="ellipsoid" pos="-223.31 -300.44 86.89"
+          size="15.43 9.49 2.97" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_0_1" type="ellipsoid" pos="-209.07 -298.07 87.60"
+          size="17.80 11.87 4.15" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_0_2" type="ellipsoid" pos="-194.83 -301.63 88.08"
+          size="14.24 9.49 3.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_0_3" type="ellipsoid" pos="-211.44 -309.94 87.13"
+          size="13.05 8.31 3.09" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_0_4" type="ellipsoid" pos="-205.51 -290.95 88.55"
+          size="11.87 8.31 3.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 2,0 -->
+    <geom name="cloud_2_0_0" type="ellipsoid" pos="-105.70 -296.50 103.23"
+          size="14.91 9.17 2.87" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_0_1" type="ellipsoid" pos="-91.94 -294.21 103.92"
+          size="17.20 11.47 4.01" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_0_2" type="ellipsoid" pos="-78.18 -297.65 104.38"
+          size="13.76 9.17 3.44" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_0_3" type="ellipsoid" pos="-94.23 -305.67 103.46"
+          size="12.61 8.03 2.98" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_0_4" type="ellipsoid" pos="-88.50 -287.33 104.84"
+          size="11.47 8.03 3.44" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 3,0 -->
+    <geom name="cloud_3_0_0" type="ellipsoid" pos="-25.69 -300.60 85.23"
+          size="12.39 7.63 2.38" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_0_1" type="ellipsoid" pos="-14.25 -298.69 85.80"
+          size="14.30 9.53 3.34" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_0_2" type="ellipsoid" pos="-2.81 -301.55 86.18"
+          size="11.44 7.63 2.86" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_0_3" type="ellipsoid" pos="-16.16 -308.23 85.42"
+          size="10.49 6.67 2.48" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_0_4" type="ellipsoid" pos="-11.39 -292.97 86.56"
+          size="9.53 6.67 2.86" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 4,0 -->
+    <geom name="cloud_4_0_0" type="ellipsoid" pos="70.16 -311.74 98.61"
+          size="15.64 9.62 3.01" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_0_1" type="ellipsoid" pos="84.59 -309.33 99.33"
+          size="18.05 12.03 4.21" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_0_2" type="ellipsoid" pos="99.03 -312.94 99.81"
+          size="14.44 9.62 3.61" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_0_3" type="ellipsoid" pos="82.19 -321.36 98.85"
+          size="13.23 8.42 3.13" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_0_4" type="ellipsoid" pos="88.20 -302.11 100.29"
+          size="12.03 8.42 3.61" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 5,0 -->
+    <geom name="cloud_5_0_0" type="ellipsoid" pos="203.85 -303.45 108.05"
+          size="13.31 8.19 2.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_0_1" type="ellipsoid" pos="216.13 -301.40 108.66"
+          size="15.36 10.24 3.58" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_0_2" type="ellipsoid" pos="228.42 -304.47 109.07"
+          size="12.29 8.19 3.07" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_0_3" type="ellipsoid" pos="214.09 -311.64 108.25"
+          size="11.26 7.17 2.66" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_0_4" type="ellipsoid" pos="219.21 -295.26 109.48"
+          size="10.24 7.17 3.07" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 6,0 -->
+    <geom name="cloud_6_0_0" type="ellipsoid" pos="300.28 -292.35 107.00"
+          size="12.38 7.62 2.38" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_0_1" type="ellipsoid" pos="311.70 -290.45 107.58"
+          size="14.28 9.52 3.33" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_0_2" type="ellipsoid" pos="323.13 -293.30 107.96"
+          size="11.42 7.62 2.86" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_0_3" type="ellipsoid" pos="309.80 -299.97 107.20"
+          size="10.47 6.66 2.48" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_0_4" type="ellipsoid" pos="314.56 -284.74 108.34"
+          size="9.52 6.66 2.86" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 0,1 -->
+    <geom name="cloud_0_1_0" type="ellipsoid" pos="-307.69 -186.19 106.59"
+          size="15.47 9.52 2.97" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_1_1" type="ellipsoid" pos="-293.41 -183.81 107.30"
+          size="17.85 11.90 4.16" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_1_2" type="ellipsoid" pos="-279.14 -187.38 107.78"
+          size="14.28 9.52 3.57" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_1_3" type="ellipsoid" pos="-295.79 -195.71 106.83"
+          size="13.09 8.33 3.09" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_1_4" type="ellipsoid" pos="-289.85 -176.67 108.26"
+          size="11.90 8.33 3.57" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 1,1 -->
+    <geom name="cloud_1_1_0" type="ellipsoid" pos="-223.75 -205.56 102.29"
+          size="13.44 8.27 2.59" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_1_1" type="ellipsoid" pos="-211.34 -203.49 102.91"
+          size="15.51 10.34 3.62" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_1_2" type="ellipsoid" pos="-198.93 -206.60 103.32"
+          size="12.41 8.27 3.10" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_1_3" type="ellipsoid" pos="-213.41 -213.84 102.49"
+          size="11.37 7.24 2.69" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_1_4" type="ellipsoid" pos="-208.24 -197.29 103.73"
+          size="10.34 7.24 3.10" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 2,1 -->
+    <geom name="cloud_2_1_0" type="ellipsoid" pos="-121.05 -214.65 96.16"
+          size="11.56 7.11 2.22" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_1_1" type="ellipsoid" pos="-110.38 -212.87 96.69"
+          size="13.34 8.89 3.11" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_1_2" type="ellipsoid" pos="-99.71 -215.54 97.05"
+          size="10.67 7.11 2.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_1_3" type="ellipsoid" pos="-112.16 -221.77 96.33"
+          size="9.78 6.22 2.31" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_1_4" type="ellipsoid" pos="-107.71 -207.54 97.40"
+          size="8.89 6.22 2.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 3,1 -->
+    <geom name="cloud_3_1_0" type="ellipsoid" pos="-20.24 -207.70 87.93"
+          size="11.74 7.22 2.26" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_1_1" type="ellipsoid" pos="-9.41 -205.90 88.47"
+          size="13.54 9.03 3.16" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_1_2" type="ellipsoid" pos="1.43 -208.60 88.83"
+          size="10.83 7.22 2.71" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_1_3" type="ellipsoid" pos="-11.21 -214.92 88.11"
+          size="9.93 6.32 2.35" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_1_4" type="ellipsoid" pos="-6.70 -200.48 89.19"
+          size="9.03 6.32 2.71" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 4,1 -->
+    <geom name="cloud_4_1_0" type="ellipsoid" pos="81.95 -199.02 98.11"
+          size="11.58 7.13 2.23" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_1_1" type="ellipsoid" pos="92.64 -197.24 98.64"
+          size="13.37 8.91 3.12" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_1_2" type="ellipsoid" pos="103.33 -199.91 99.00"
+          size="10.69 7.13 2.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_1_3" type="ellipsoid" pos="90.86 -206.15 98.28"
+          size="9.80 6.24 2.32" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_1_4" type="ellipsoid" pos="95.31 -191.89 99.35"
+          size="8.91 6.24 2.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 5,1 -->
+    <geom name="cloud_5_1_0" type="ellipsoid" pos="206.43 -205.74 95.87"
+          size="10.89 6.70 2.09" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_1_1" type="ellipsoid" pos="216.48 -204.06 96.37"
+          size="12.56 8.38 2.93" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_1_2" type="ellipsoid" pos="226.54 -206.57 96.71"
+          size="10.05 6.70 2.51" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_1_3" type="ellipsoid" pos="214.81 -212.44 96.04"
+          size="9.21 5.86 2.18" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_1_4" type="ellipsoid" pos="219.00 -199.04 97.04"
+          size="8.38 5.86 2.51" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 6,1 -->
+    <geom name="cloud_6_1_0" type="ellipsoid" pos="303.87 -198.66 85.89"
+          size="11.52 7.09 2.22" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_1_1" type="ellipsoid" pos="314.50 -196.89 86.42"
+          size="13.29 8.86 3.10" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_1_2" type="ellipsoid" pos="325.14 -199.55 86.77"
+          size="10.64 7.09 2.66" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_1_3" type="ellipsoid" pos="312.73 -205.75 86.07"
+          size="9.75 6.20 2.30" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_1_4" type="ellipsoid" pos="317.16 -191.57 87.13"
+          size="8.86 6.20 2.66" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 0,2 -->
+    <geom name="cloud_0_2_0" type="ellipsoid" pos="-308.56 -97.88 88.78"
+          size="11.20 6.89 2.15" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_2_1" type="ellipsoid" pos="-298.22 -96.16 89.30"
+          size="12.93 8.62 3.02" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_2_2" type="ellipsoid" pos="-287.88 -98.74 89.64"
+          size="10.34 6.89 2.59" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_2_3" type="ellipsoid" pos="-299.94 -104.78 88.95"
+          size="9.48 6.03 2.24" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_2_4" type="ellipsoid" pos="-295.63 -90.99 89.99"
+          size="8.62 6.03 2.59" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 1,2 -->
+    <geom name="cloud_1_2_0" type="ellipsoid" pos="-225.07 -91.02 105.29"
+          size="12.80 7.88 2.46" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_2_1" type="ellipsoid" pos="-213.25 -89.05 105.88"
+          size="14.77 9.85 3.45" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_2_2" type="ellipsoid" pos="-201.43 -92.00 106.27"
+          size="11.82 7.88 2.95" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_2_3" type="ellipsoid" pos="-215.22 -98.89 105.48"
+          size="10.83 6.89 2.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_2_4" type="ellipsoid" pos="-210.30 -83.14 106.67"
+          size="9.85 6.89 2.95" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 2,2 -->
+    <geom name="cloud_2_2_0" type="ellipsoid" pos="-122.08 -108.25 88.01"
+          size="13.90 8.55 2.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_2_1" type="ellipsoid" pos="-109.25 -106.11 88.65"
+          size="16.03 10.69 3.74" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_2_2" type="ellipsoid" pos="-96.42 -109.32 89.08"
+          size="12.83 8.55 3.21" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_2_3" type="ellipsoid" pos="-111.39 -116.80 88.22"
+          size="11.76 7.48 2.78" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_2_4" type="ellipsoid" pos="-106.04 -99.70 89.51"
+          size="10.69 7.48 3.21" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 3,2 -->
+    <geom name="cloud_3_2_0" type="ellipsoid" pos="-13.88 -114.52 97.48"
+          size="14.53 8.94 2.79" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_2_1" type="ellipsoid" pos="-0.47 -112.28 98.15"
+          size="16.77 11.18 3.91" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_2_2" type="ellipsoid" pos="12.94 -115.64 98.60"
+          size="13.41 8.94 3.35" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_2_3" type="ellipsoid" pos="-2.71 -123.46 97.70"
+          size="12.30 7.82 2.91" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_2_4" type="ellipsoid" pos="2.88 -105.58 99.05"
+          size="11.18 7.82 3.35" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 4,2 -->
+    <geom name="cloud_4_2_0" type="ellipsoid" pos="103.24 -105.56 103.83"
+          size="11.10 6.83 2.13" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_2_1" type="ellipsoid" pos="113.49 -103.85 104.34"
+          size="12.80 8.54 2.99" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_2_2" type="ellipsoid" pos="123.73 -106.41 104.68"
+          size="10.24 6.83 2.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_2_3" type="ellipsoid" pos="111.78 -112.39 104.00"
+          size="9.39 5.98 2.22" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_2_4" type="ellipsoid" pos="116.05 -98.73 105.02"
+          size="8.54 5.98 2.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 5,2 -->
+    <geom name="cloud_5_2_0" type="ellipsoid" pos="177.03 -85.60 98.43"
+          size="11.04 6.80 2.12" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_2_1" type="ellipsoid" pos="187.22 -83.90 98.94"
+          size="12.74 8.50 2.97" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_2_2" type="ellipsoid" pos="197.41 -86.45 99.28"
+          size="10.19 6.80 2.55" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_2_3" type="ellipsoid" pos="185.52 -92.40 98.60"
+          size="9.34 5.95 2.21" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_2_4" type="ellipsoid" pos="189.77 -78.80 99.62"
+          size="8.50 5.95 2.55" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 6,2 -->
+    <geom name="cloud_6_2_0" type="ellipsoid" pos="270.05 -85.94 90.39"
+          size="13.64 8.39 2.62" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_2_1" type="ellipsoid" pos="282.64 -83.85 91.02"
+          size="15.74 10.49 3.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_2_2" type="ellipsoid" pos="295.23 -86.99 91.44"
+          size="12.59 8.39 3.15" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_2_3" type="ellipsoid" pos="280.54 -94.34 90.60"
+          size="11.54 7.34 2.73" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_2_4" type="ellipsoid" pos="285.79 -77.55 91.86"
+          size="10.49 7.34 3.15" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 0,3 -->
+    <geom name="cloud_0_3_0" type="ellipsoid" pos="-319.35 5.24 88.67"
+          size="14.18 8.73 2.73" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_3_1" type="ellipsoid" pos="-306.26 7.42 89.32"
+          size="16.36 10.91 3.82" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_3_2" type="ellipsoid" pos="-293.17 4.14 89.76"
+          size="13.09 8.73 3.27" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_3_3" type="ellipsoid" pos="-308.45 -3.49 88.88"
+          size="12.00 7.64 2.84" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_3_4" type="ellipsoid" pos="-302.99 13.96 90.19"
+          size="10.91 7.64 3.27" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 1,3 -->
+    <geom name="cloud_1_3_0" type="ellipsoid" pos="-216.88 -9.78 105.44"
+          size="12.64 7.78 2.43" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_3_1" type="ellipsoid" pos="-205.22 -7.84 106.02"
+          size="14.58 9.72 3.40" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_3_2" type="ellipsoid" pos="-193.55 -10.75 106.41"
+          size="11.66 7.78 2.92" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_3_3" type="ellipsoid" pos="-207.16 -17.56 105.64"
+          size="10.69 6.80 2.53" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_3_4" type="ellipsoid" pos="-202.30 -2.01 106.80"
+          size="9.72 6.80 2.92" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 2,3 -->
+    <geom name="cloud_2_3_0" type="ellipsoid" pos="-112.16 3.29 97.43"
+          size="15.89 9.78 3.06" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_3_1" type="ellipsoid" pos="-97.49 5.74 98.16"
+          size="18.34 12.23 4.28" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_3_2" type="ellipsoid" pos="-82.82 2.07 98.65"
+          size="14.67 9.78 3.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_3_3" type="ellipsoid" pos="-99.94 -6.49 97.67"
+          size="13.45 8.56 3.18" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_3_4" type="ellipsoid" pos="-93.82 13.07 99.14"
+          size="12.23 8.56 3.67" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 3,3 -->
+    <geom name="cloud_3_3_0" type="ellipsoid" pos="-23.92 17.40 93.19"
+          size="11.33 6.97 2.18" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_3_1" type="ellipsoid" pos="-13.47 19.14 93.71"
+          size="13.07 8.71 3.05" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_3_2" type="ellipsoid" pos="-3.01 16.53 94.06"
+          size="10.46 6.97 2.61" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_3_3" type="ellipsoid" pos="-15.21 10.43 93.36"
+          size="9.58 6.10 2.27" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_3_4" type="ellipsoid" pos="-10.85 24.37 94.41"
+          size="8.71 6.10 2.61" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 4,3 -->
+    <geom name="cloud_4_3_0" type="ellipsoid" pos="82.68 -14.51 105.38"
+          size="14.61 8.99 2.81" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_3_1" type="ellipsoid" pos="96.16 -12.26 106.05"
+          size="16.85 11.24 3.93" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_3_2" type="ellipsoid" pos="109.65 -15.63 106.50"
+          size="13.48 8.99 3.37" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_3_3" type="ellipsoid" pos="93.92 -23.50 105.61"
+          size="12.36 7.86 2.92" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_3_4" type="ellipsoid" pos="99.54 -5.52 106.95"
+          size="11.24 7.86 3.37" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 5,3 -->
+    <geom name="cloud_5_3_0" type="ellipsoid" pos="189.85 14.94 95.73"
+          size="16.72 10.29 3.21" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_3_1" type="ellipsoid" pos="205.28 17.51 96.50"
+          size="19.29 12.86 4.50" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_3_2" type="ellipsoid" pos="220.72 13.65 97.01"
+          size="15.43 10.29 3.86" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_3_3" type="ellipsoid" pos="202.71 4.65 95.98"
+          size="14.14 9.00 3.34" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_3_4" type="ellipsoid" pos="209.14 25.23 97.53"
+          size="12.86 9.00 3.86" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 6,3 -->
+    <geom name="cloud_6_3_0" type="ellipsoid" pos="287.65 17.12 100.19"
+          size="14.36 8.84 2.76" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_3_1" type="ellipsoid" pos="300.90 19.33 100.86"
+          size="16.57 11.05 3.87" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_3_2" type="ellipsoid" pos="314.16 16.02 101.30"
+          size="13.26 8.84 3.31" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_3_3" type="ellipsoid" pos="298.69 8.28 100.41"
+          size="12.15 7.73 2.87" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_3_4" type="ellipsoid" pos="304.22 25.96 101.74"
+          size="11.05 7.73 3.31" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 0,4 -->
+    <geom name="cloud_0_4_0" type="ellipsoid" pos="-299.98 103.02 91.93"
+          size="10.48 6.45 2.02" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_4_1" type="ellipsoid" pos="-290.30 104.64 92.41"
+          size="12.10 8.07 2.82" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_4_2" type="ellipsoid" pos="-280.62 102.22 92.74"
+          size="9.68 6.45 2.42" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_4_3" type="ellipsoid" pos="-291.91 96.57 92.09"
+          size="8.87 5.65 2.10" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_4_4" type="ellipsoid" pos="-287.88 109.48 93.06"
+          size="8.07 5.65 2.42" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 1,4 -->
+    <geom name="cloud_1_4_0" type="ellipsoid" pos="-204.48 99.52 109.00"
+          size="16.27 10.01 3.13" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_4_1" type="ellipsoid" pos="-189.46 102.02 109.75"
+          size="18.77 12.51 4.38" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_4_2" type="ellipsoid" pos="-174.45 98.26 110.25"
+          size="15.02 10.01 3.75" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_4_3" type="ellipsoid" pos="-191.97 89.50 109.25"
+          size="13.77 8.76 3.25" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_4_4" type="ellipsoid" pos="-185.71 109.53 110.75"
+          size="12.51 8.76 3.75" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 2,4 -->
+    <geom name="cloud_2_4_0" type="ellipsoid" pos="-110.11 104.58 108.43"
+          size="16.19 9.96 3.11" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_4_1" type="ellipsoid" pos="-95.17 107.07 109.18"
+          size="18.68 12.45 4.36" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_4_2" type="ellipsoid" pos="-80.22 103.34 109.68"
+          size="14.94 9.96 3.74" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_4_3" type="ellipsoid" pos="-97.66 94.62 108.68"
+          size="13.70 8.72 3.24" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_4_4" type="ellipsoid" pos="-91.43 114.54 110.17"
+          size="12.45 8.72 3.74" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 3,4 -->
+    <geom name="cloud_3_4_0" type="ellipsoid" pos="-13.78 88.69 107.18"
+          size="15.18 9.34 2.92" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_4_1" type="ellipsoid" pos="0.23 91.03 107.88"
+          size="17.52 11.68 4.09" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_4_2" type="ellipsoid" pos="14.25 87.52 108.35"
+          size="14.02 9.34 3.50" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_4_3" type="ellipsoid" pos="-2.10 79.35 107.42"
+          size="12.85 8.18 3.04" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_4_4" type="ellipsoid" pos="3.74 98.03 108.82"
+          size="11.68 8.18 3.50" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 4,4 -->
+    <geom name="cloud_4_4_0" type="ellipsoid" pos="72.45 93.13 89.18"
+          size="15.74 9.68 3.03" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_4_1" type="ellipsoid" pos="86.98 95.55 89.90"
+          size="18.16 12.10 4.24" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_4_2" type="ellipsoid" pos="101.50 91.92 90.39"
+          size="14.53 9.68 3.63" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_4_3" type="ellipsoid" pos="84.56 83.44 89.42"
+          size="13.32 8.47 3.15" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_4_4" type="ellipsoid" pos="90.61 102.81 90.87"
+          size="12.10 8.47 3.63" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 5,4 -->
+    <geom name="cloud_5_4_0" type="ellipsoid" pos="181.34 99.89 102.92"
+          size="14.74 9.07 2.83" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_4_1" type="ellipsoid" pos="194.94 102.16 103.60"
+          size="17.00 11.34 3.97" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_4_2" type="ellipsoid" pos="208.55 98.76 104.06"
+          size="13.60 9.07 3.40" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_4_3" type="ellipsoid" pos="192.68 90.82 103.15"
+          size="12.47 7.93 2.95" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_4_4" type="ellipsoid" pos="198.35 108.96 104.51"
+          size="11.34 7.93 3.40" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 6,4 -->
+    <geom name="cloud_6_4_0" type="ellipsoid" pos="300.13 91.54 84.66"
+          size="14.15 8.70 2.72" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_4_1" type="ellipsoid" pos="313.19 93.72 85.32"
+          size="16.32 10.88 3.81" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_4_2" type="ellipsoid" pos="326.24 90.45 85.75"
+          size="13.06 8.70 3.26" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_4_3" type="ellipsoid" pos="311.01 82.84 84.88"
+          size="11.97 7.62 2.83" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_4_4" type="ellipsoid" pos="316.45 100.24 86.19"
+          size="10.88 7.62 3.26" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 0,5 -->
+    <geom name="cloud_0_5_0" type="ellipsoid" pos="-331.39 198.09 99.50"
+          size="15.08 9.28 2.90" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_5_1" type="ellipsoid" pos="-317.47 200.41 100.20"
+          size="17.40 11.60 4.06" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_5_2" type="ellipsoid" pos="-303.55 196.93 100.66"
+          size="13.92 9.28 3.48" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_5_3" type="ellipsoid" pos="-319.79 188.81 99.73"
+          size="12.76 8.12 3.02" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_5_4" type="ellipsoid" pos="-313.99 207.37 101.13"
+          size="11.60 8.12 3.48" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 1,5 -->
+    <geom name="cloud_1_5_0" type="ellipsoid" pos="-200.68 206.79 97.01"
+          size="12.09 7.44 2.32" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_5_1" type="ellipsoid" pos="-189.53 208.65 97.56"
+          size="13.94 9.30 3.25" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_5_2" type="ellipsoid" pos="-178.37 205.86 97.94"
+          size="11.16 7.44 2.79" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_5_3" type="ellipsoid" pos="-191.38 199.35 97.19"
+          size="10.23 6.51 2.42" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_5_4" type="ellipsoid" pos="-186.74 214.22 98.31"
+          size="9.30 6.51 2.79" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 2,5 -->
+    <geom name="cloud_2_5_0" type="ellipsoid" pos="-124.97 204.44 108.65"
+          size="12.46 7.67 2.40" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_5_1" type="ellipsoid" pos="-113.46 206.35 109.23"
+          size="14.38 9.59 3.36" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_5_2" type="ellipsoid" pos="-101.96 203.48 109.61"
+          size="11.51 7.67 2.88" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_5_3" type="ellipsoid" pos="-115.38 196.77 108.84"
+          size="10.55 6.71 2.49" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_5_4" type="ellipsoid" pos="-110.59 212.11 109.99"
+          size="9.59 6.71 2.88" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 3,5 -->
+    <geom name="cloud_3_5_0" type="ellipsoid" pos="-25.23 210.57 99.82"
+          size="16.20 9.97 3.11" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_5_1" type="ellipsoid" pos="-10.28 213.06 100.57"
+          size="18.69 12.46 4.36" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_5_2" type="ellipsoid" pos="4.67 209.32 101.07"
+          size="14.95 9.97 3.74" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_5_3" type="ellipsoid" pos="-12.78 200.60 100.07"
+          size="13.70 8.72 3.24" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_5_4" type="ellipsoid" pos="-6.55 220.54 101.57"
+          size="12.46 8.72 3.74" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 4,5 -->
+    <geom name="cloud_4_5_0" type="ellipsoid" pos="73.98 203.62 89.94"
+          size="10.56 6.50 2.03" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_5_1" type="ellipsoid" pos="83.72 205.24 90.42"
+          size="12.18 8.12 2.84" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_5_2" type="ellipsoid" pos="93.47 202.81 90.75"
+          size="9.74 6.50 2.44" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_5_3" type="ellipsoid" pos="82.10 197.12 90.10"
+          size="8.93 5.68 2.11" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_5_4" type="ellipsoid" pos="86.16 210.11 91.07"
+          size="8.12 5.68 2.44" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 5,5 -->
+    <geom name="cloud_5_5_0" type="ellipsoid" pos="184.75 200.92 86.23"
+          size="15.70 9.66 3.02" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_5_1" type="ellipsoid" pos="199.24 203.33 86.96"
+          size="18.11 12.07 4.23" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_5_2" type="ellipsoid" pos="213.72 199.71 87.44"
+          size="14.49 9.66 3.62" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_5_3" type="ellipsoid" pos="196.82 191.26 86.48"
+          size="13.28 8.45 3.14" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_5_4" type="ellipsoid" pos="202.86 210.58 87.92"
+          size="12.07 8.45 3.62" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 6,5 -->
+    <geom name="cloud_6_5_0" type="ellipsoid" pos="305.99 202.17 92.64"
+          size="11.07 6.81 2.13" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_5_1" type="ellipsoid" pos="316.21 203.88 93.15"
+          size="12.78 8.52 2.98" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_5_2" type="ellipsoid" pos="326.43 201.32 93.49"
+          size="10.22 6.81 2.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_5_3" type="ellipsoid" pos="314.51 195.36 92.81"
+          size="9.37 5.96 2.21" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_5_4" type="ellipsoid" pos="318.77 208.99 93.83"
+          size="8.52 5.96 2.56" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 0,6 -->
+    <geom name="cloud_0_6_0" type="ellipsoid" pos="-321.93 304.72 90.80"
+          size="16.25 10.00 3.13" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_6_1" type="ellipsoid" pos="-306.92 307.22 91.55"
+          size="18.76 12.50 4.38" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_6_2" type="ellipsoid" pos="-291.92 303.47 92.05"
+          size="15.00 10.00 3.75" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_6_3" type="ellipsoid" pos="-309.43 294.72 91.05"
+          size="13.75 8.75 3.25" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_0_6_4" type="ellipsoid" pos="-303.17 314.72 92.55"
+          size="12.50 8.75 3.75" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 1,6 -->
+    <geom name="cloud_1_6_0" type="ellipsoid" pos="-206.58 292.74 98.66"
+          size="16.17 9.95 3.11" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_6_1" type="ellipsoid" pos="-191.65 295.23 99.41"
+          size="18.66 12.44 4.35" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_6_2" type="ellipsoid" pos="-176.72 291.49 99.91"
+          size="14.93 9.95 3.73" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_6_3" type="ellipsoid" pos="-194.14 282.78 98.91"
+          size="13.69 8.71 3.23" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_1_6_4" type="ellipsoid" pos="-187.92 302.69 100.40"
+          size="12.44 8.71 3.73" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 2,6 -->
+    <geom name="cloud_2_6_0" type="ellipsoid" pos="-114.13 286.19 90.74"
+          size="14.17 8.72 2.73" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_6_1" type="ellipsoid" pos="-101.05 288.38 91.39"
+          size="16.35 10.90 3.82" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_6_2" type="ellipsoid" pos="-87.97 285.10 91.83"
+          size="13.08 8.72 3.27" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_6_3" type="ellipsoid" pos="-103.23 277.47 90.96"
+          size="11.99 7.63 2.83" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_2_6_4" type="ellipsoid" pos="-97.78 294.92 92.27"
+          size="10.90 7.63 3.27" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 3,6 -->
+    <geom name="cloud_3_6_0" type="ellipsoid" pos="-27.07 299.24 92.66"
+          size="16.64 10.24 3.20" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_6_1" type="ellipsoid" pos="-11.71 301.80 93.43"
+          size="19.20 12.80 4.48" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_6_2" type="ellipsoid" pos="3.65 297.96 93.94"
+          size="15.36 10.24 3.84" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_6_3" type="ellipsoid" pos="-14.27 289.00 92.91"
+          size="14.08 8.96 3.33" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_3_6_4" type="ellipsoid" pos="-7.87 309.48 94.45"
+          size="12.80 8.96 3.84" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 4,6 -->
+    <geom name="cloud_4_6_0" type="ellipsoid" pos="77.23 311.28 106.71"
+          size="14.81 9.12 2.85" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_6_1" type="ellipsoid" pos="90.90 313.56 107.40"
+          size="17.09 11.40 3.99" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_6_2" type="ellipsoid" pos="104.58 310.14 107.85"
+          size="13.68 9.12 3.42" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_6_3" type="ellipsoid" pos="88.62 302.16 106.94"
+          size="12.54 7.98 2.96" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_4_6_4" type="ellipsoid" pos="94.32 320.40 108.31"
+          size="11.40 7.98 3.42" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 5,6 -->
+    <geom name="cloud_5_6_0" type="ellipsoid" pos="203.74 293.00 107.27"
+          size="11.34 6.98 2.18" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_6_1" type="ellipsoid" pos="214.20 294.74 107.79"
+          size="13.08 8.72 3.05" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_6_2" type="ellipsoid" pos="224.67 292.13 108.14"
+          size="10.47 6.98 2.62" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_6_3" type="ellipsoid" pos="212.46 286.02 107.44"
+          size="9.59 6.11 2.27" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_5_6_4" type="ellipsoid" pos="216.82 299.98 108.49"
+          size="8.72 6.11 2.62" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <!-- Cloud 6,6 -->
+    <geom name="cloud_6_6_0" type="ellipsoid" pos="281.61 302.99 106.98"
+          size="10.85 6.67 2.09" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_6_1" type="ellipsoid" pos="291.63 304.66 107.48"
+          size="12.51 8.34 2.92" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_6_2" type="ellipsoid" pos="301.64 302.16 107.82"
+          size="10.01 6.67 2.50" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_6_3" type="ellipsoid" pos="289.96 296.32 107.15"
+          size="9.18 5.84 2.17" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+    <geom name="cloud_6_6_4" type="ellipsoid" pos="294.13 309.67 108.15"
+          size="8.34 5.84 2.50" material="cloud_mat" density="0" contype="0" conaffinity="0"/>
+  </body>
+</mujocoinclude>
+

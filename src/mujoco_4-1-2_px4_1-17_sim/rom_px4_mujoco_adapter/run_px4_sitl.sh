@@ -33,6 +33,12 @@ else
 fi
 BRIDGE_ARGS=("$@")
 if $VIEWER; then BRIDGE_ARGS+=(--viewer); fi
+# EGL keeps the offscreen camera worker independent of GLFW's window lifecycle.
+for argument in "${BRIDGE_ARGS[@]}"; do
+  if [[ "$argument" == "--video" ]]; then
+    export MUJOCO_GL="${MUJOCO_GL:-egl}"
+  fi
+done
 # Match QGC's XWayland backend on Linux desktops.
 if $VIEWER && [[ "${OSTYPE:-}" == linux* && -n "${DISPLAY:-}" ]]; then
   export PYGLFW_LIBRARY_VARIANT="${PYGLFW_LIBRARY_VARIANT:-x11}"

@@ -96,6 +96,7 @@ class SITLTransport:
         self.last_step_time = float(data.time)
         self.next_sensor_time = self.next_gps_time = self.next_state_time = float(data.time)
         self.connection_string = connection_string
+        self.video = None
         self.origin_latitude_deg = origin_latitude_deg
         self.origin_longitude_deg = origin_longitude_deg
         self.origin_altitude_m = origin_altitude_m
@@ -142,6 +143,8 @@ class SITLTransport:
         ) from last_error
 
     def close(self) -> None:
+        if self.video is not None:
+            self.video.close()
         self.adapter.stop()
         self.connection.close()
 
@@ -377,6 +380,8 @@ class SITLTransport:
 
         applied = self.apply_latest_actuator_payload()
         mujoco.mj_step(self.model, self.data)
+        if self.video is not None:
+            self.video.submit(self.data)
 
         if real_time_sync:
             remaining = float(self.model.opt.timestep) - (
@@ -418,6 +423,13 @@ def main() -> None:
     parser.add_argument("--imu-hz", type=float, default=250.0)
     parser.add_argument("--gps-hz", type=float, default=10.0)
     parser.add_argument("--state-hz", type=float, default=50.0)
+    parser.add_argument("--video", action="store_true", help="send upward camera RTP/H.264 to QGC :5600 and Python :5601")
+    parser.add_argument("--video-host", default="127.0.0.1", help="destination IPv4/hostname")
+    parser.add_argument("--video-port", type=int, default=5600, help="QGC destination port")
+    parser.add_argument("--video-frame-port", type=int, default=5601, help="Python destination port")
+    parser.add_argument("--video-fps", type=int, default=30)
+    parser.add_argument("--video-width", type=int, default=640)
+    parser.add_argument("--video-height", type=int, default=480)
     parser.add_argument(
         "--no-real-time",
         action="store_true",
@@ -442,6 +454,17 @@ def main() -> None:
         imu_hz=args.imu_hz, gps_hz=args.gps_hz, state_hz=args.state_hz,
     )
     try:
+        if args.video:
+            try:
+                from .upward_video import UpwardVideo
+            except ImportError:
+                from upward_video import UpwardVideo
+            transport.video = UpwardVideo(
+                model, host=args.video_host, ports=(args.video_port, args.video_frame_port),
+                fps=args.video_fps, width=args.video_width, height=args.video_height,
+            )
+            print(f"Upward H.264 video → {args.video_host}:{args.video_port} (QGC), "
+                  f":{args.video_frame_port} (Python)", flush=True)
         if args.viewer:
             try:
                 from .follow_viewer import FollowViewer
