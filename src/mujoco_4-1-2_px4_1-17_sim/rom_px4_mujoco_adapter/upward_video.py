@@ -48,6 +48,9 @@ class UpwardVideo:
             "format=rgb", f"width={width}", f"height={height}", f"framerate={fps}/1",
             "!", "videoconvert", "!", "video/x-raw,format=I420", "!", "x264enc",
             "tune=zerolatency", "speed-preset=ultrafast", f"bitrate={bitrate}",
+            # QGC Daily v5.1.5 renders green bands with x264's automatic sliced
+            # threading. One encoding thread keeps each picture in one slice.
+            "threads=1", "sliced-threads=false", "aud=true",
             f"key-int-max={fps}", "bframes=0", "!", "h264parse", "!", "rtph264pay",
             "pt=96", "config-interval=-1", "mtu=1200", "!", "multiudpsink",
             "clients=" + ",".join(f"{host}:{p}" for p in dict.fromkeys(ports)),

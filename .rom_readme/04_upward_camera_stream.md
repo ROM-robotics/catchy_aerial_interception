@@ -81,6 +81,14 @@ QGC version အလိုက် Application Settings → Video သို့မဟ
 | Video backend ရွေးနိုင်လျှင် | GStreamer |
 | Disabled When Disarmed ရှိလျှင် | ပိတ်ထားပါ၊ disarmed အချိန်လည်းကြည့်ရန် |
 
+Repo ရှိ QGC Daily `v5.1.5` AppImage တွင် `Video backend` ရွေးချယ်မှု မပါပါ။
+ဒီ build အတွက် GStreamer ကိုပဲသုံးပြီး `Force CPU video path` ကို ON၊
+`Force video decoder priority` ကို Software ထားနိုင်သည်။
+အရင် sender ၏ x264 automatic sliced threading ဖြင့် အစိမ်းရောင်အတန်းများ
+ဖြစ်ခြင်းကို သီးခြား QGC window တွင် ပြန်ဖော်ထုတ်နိုင်ခဲ့သည်။ Sender တွင်
+`threads=1`, `sliced-threads=false`, `aud=true` သုံးထားပြီး ထိုပြဿနာကို ရှောင်ထားသည်။
+Encoder ပြောင်းပြီးနောက် simulation/sender ကို restart လုပ်ရမည်။
+
 Fly View တွင် video ကို ကြည့်နိုင်သည်။ MAVLink telemetry port နှင့် video port သီးခြားဖြစ်သည်။
 QGC နှင့် Python receiver ကို UDP port တစ်ခုတည်း listen မလုပ်ပါနှင့်။
 QGC setting ထဲတွင် arbitrary GStreamer command ထည့်ရန်မလိုပါ။
@@ -123,7 +131,9 @@ Receiver pipeline သည် `udpsrc → rtpjitterbuffer → rtph264depay → h26
 2026-12-14 တွင် EGL rendering ဖြင့် ရွေ့လျားနေသော overhead test object ကို H.264 encode
 လုပ်ကာ localhost receiver နှစ်ခုဆီပို့ပြီး တစ်ခုလျှင် `320×240` BGR frame `30` စီ
 decode/save လုပ်နိုင်ကြောင်း စမ်းသပ်ထားသည်။ Camera direction သည် body-up ဖြစ်ပြီး drone
-လှည့်ရာနောက် လိုက်ကြောင်း unit test ပါသည်။ QGC GUI တွင် video ပြသမှုကို မစမ်းသပ်ရသေးပါ။
+လှည့်ရာနောက် လိုက်ကြောင်း unit test ပါသည်။ QGC Daily `v5.1.5` ကို သီးခြား virtual
+display တွင် run ကာ မူလ encoder ၏ အစိမ်းရောင်အတန်းပြဿနာနှင့် ပြင်ပြီး encoder ၏
+ကောင်းမွန်သော video ပြသမှုကို နှိုင်းယှဉ်စမ်းသပ်ထားသည်။
 
 ဒီ implementation သည် RTP/H.264 ဖြစ်သည်။ H.265 နှင့် RTSP sender/server ကို မထည့်ထားပါ။
 QGC က ထို source types များကိုလည်း ပံ့ပိုးသော်လည်း encoder/pipeline သီးခြားလိုသည်။
