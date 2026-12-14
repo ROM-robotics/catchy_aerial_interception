@@ -15,15 +15,15 @@ import numpy as np
 
 class UpwardVideo:
     def __init__(self, model, *, camera="upward", host="127.0.0.1",
-                 ports=(5600, 5601), width=640, height=480, fps=30, bitrate=2000):
+                 port=5600, width=640, height=480, fps=30, bitrate=2000):
         if any(type(v) is not int or v <= 0 for v in (width, height, fps, bitrate)):
             raise ValueError("video dimensions, fps and bitrate must be positive integers")
         if width % 4 or height % 2:
             raise ValueError("video width must be divisible by 4 and height by 2")
         if width > model.vis.global_.offwidth or height > model.vis.global_.offheight:
             raise ValueError("video dimensions exceed the model offscreen framebuffer")
-        if not ports or any(type(p) is not int or not 1 <= p <= 65535 for p in ports):
-            raise ValueError("video ports must be in 1..65535")
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ValueError("video port must be in 1..65535")
         if not host or any(c in host for c in ",: \n\r"):
             raise ValueError("video host must be an IPv4 address or hostname")
         if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, camera) < 0:
@@ -53,7 +53,7 @@ class UpwardVideo:
             "threads=1", "sliced-threads=false", "aud=true",
             f"key-int-max={fps}", "bframes=0", "!", "h264parse", "!", "rtph264pay",
             "pt=96", "config-interval=-1", "mtu=1200", "!", "multiudpsink",
-            "clients=" + ",".join(f"{host}:{p}" for p in dict.fromkeys(ports)),
+            f"clients={host}:{port}",
             "sync=false", "async=false",
         ]
         self.worker = threading.Thread(target=self._run, name="upward-video", daemon=True)

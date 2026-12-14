@@ -6,16 +6,15 @@ Optical centre သည် body origin အပေါ် `0.285 m`၊ vertical FOV �
 လက်ရှိ top pod ကိုသုံးပြီး camera ထပ်ထည့်ခြင်းက physics mass ကို မပြောင်းပါ။
 
 ပို့ဆောင်ပုံမှာ MuJoCo RGB → GStreamer H.264 encoder → RTP/UDP ဖြစ်သည်။
-တစ်ကြိမ် encode လုပ်ပြီး QGC `5600` နှင့် Python receiver `5601` ဆီ တူညီသော packet များပို့သည်။
-Python က camera stream ကို သီးခြား decode လုပ်သည်။ QGC window ထဲက screen capture မဟုတ်ပါ။
-QGC အတွင်း decoded frame ကို တိုက်ရိုက်ရယူလိုလျှင် QGC source ထဲ ထပ်မံချိတ်ဆက်ရမည်။
+တစ်ကြိမ် encode လုပ်ပြီး QGC `5600` ဆီသာ ပို့သည်။ Python/OpenCV receiver ကို ဖယ်ရှားထားသည်။
+QGC window ထဲက screen capture မဟုတ်ပါ။ QGC အတွင်း decoded frame ကို တိုက်ရိုက်ရယူလိုလျှင်
+QGC source ထဲ ထပ်မံချိတ်ဆက်ရမည်။
 
 ## $\color{red}{\text{၁။ Dependencies}}$
 
 Simulation အတွက် လက်ရှိ `.venv` ကို သုံးသည်။ Video sender အတွက် Python dependency အသစ်မလိုပါ။
 System တွင် `gst-launch-1.0`, `rawvideoparse`, `videoconvert`, `x264enc`, `h264parse`,
-`rtph264pay`, `multiudpsink` plugins လိုသည်။ Receiver က PyGObject, GstVideo, NumPy,
-OpenCV ကို သုံးသည်။ OpenCV ကို GStreamer backend ပါအောင် ပြန် build လုပ်ရန် မလိုပါ။
+`rtph264pay`, `multiudpsink` plugins လိုသည်။ PyGObject, GstVideo, OpenCV receiver မလိုတော့ပါ။
 
 Ubuntu တွင် dependencies မရှိသေးလျှင် အောက်ပါအတိုင်း install လုပ်ပါ။
 
@@ -23,14 +22,8 @@ Ubuntu တွင် dependencies မရှိသေးလျှင် အော�
 cd ~/Desktop/Git/catchy_aerial_interception
 sudo apt-get install gstreamer1.0-tools gstreamer1.0-plugins-base \
   gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-  gstreamer1.0-plugins-ugly gstreamer1.0-libav \
-  python3-gi python3-numpy python3-opencv python3-venv \
-  gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0
-/usr/bin/python3 -m venv --system-site-packages /tmp/catchy-video-venv
+  gstreamer1.0-plugins-ugly gstreamer1.0-libav
 ```
-
-`clear_outputs_directory` script သည် repo တွင် မရှိပါ။ Frame output အတွက် `mktemp`
-directory အသစ်သုံးသည်။
 
 ## $\color{red}{\text{၂။ Simulation နှင့် video sender}}$
 
@@ -38,7 +31,7 @@ directory အသစ်သုံးသည်။
 Default သည် `640×480`, `30 FPS`, H.264 `2000 kbit/s` ဖြစ်သည်။
 Launcher က `--video` အတွက် `MUJOCO_GL=egl` ကို default ပေးသဖြင့် EGL driver လိုသည်။
 Camera rendering/encoding ကို worker thread မှာ လုပ်ပြီး physics thread က snapshot တစ်ခုသာ
-queue ထဲပေးသည်။ Receiver နှေးလျှင် frame အဟောင်းများကို စုမထားပါ။
+queue ထဲပေးသည်။ Worker နှေးလျှင် frame အဟောင်းကို ဖယ်ပြီး အသစ်သာ ဆက်ထားသည်။
 
 ```bash
 # GUI: flight viewer + upward video sender
@@ -63,8 +56,7 @@ MUJOCO_GL=egl bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_
 deactivate
 ```
 
-`--video-host`, `--video-port`, `--video-frame-port`, `--video-width`,
-`--video-height`, `--video-fps` ဖြင့် ပြောင်းနိုင်သည်။
+`--video-host`, `--video-port`, `--video-width`, `--video-height`, `--video-fps` ဖြင့် ပြောင်းနိုင်သည်။
 Width ကို `4` နှင့်စားပြတ်ပြီး height ကို `2` နှင့်စားပြတ်ရမည်။
 Model offscreen framebuffer `1280×720` ထက် မကျော်ရပါ။
 အခြား model သုံးလျှင် `upward` ဟု အမည်ပေးထားသော camera လိုသည်။
@@ -90,49 +82,24 @@ Repo ရှိ QGC Daily `v5.1.5` AppImage တွင် `Video backend` ရွ�
 Encoder ပြောင်းပြီးနောက် simulation/sender ကို restart လုပ်ရမည်။
 
 Fly View တွင် video ကို ကြည့်နိုင်သည်။ MAVLink telemetry port နှင့် video port သီးခြားဖြစ်သည်။
-QGC နှင့် Python receiver ကို UDP port တစ်ခုတည်း listen မလုပ်ပါနှင့်။
 QGC setting ထဲတွင် arbitrary GStreamer command ထည့်ရန်မလိုပါ။
 
-## $\color{red}{\text{၄။ Python နှင့် OpenCV frame capture}}$
+## $\color{red}{\text{၄။ Python/OpenCV receiver မရှိတော့ပါ}}$
 
-အခြား terminal တစ်ခုတွင် run ပါ။ Sender ကို frame timeout `10 s` မကျော်မီ စတင်ထားပါ။
+UDP `5601` နှင့် `tools/capture_upward_frames.py` ကို ဖယ်ရှားထားသည်။
+Sender က QGC `5600` ဆီသာ packet ပို့သည်။ Video ကို QGC Fly View မှာပဲ ကြည့်ပါ။
 
-```bash
-# CLI: receive 100 frames and save PNGs
-cd ~/Desktop/Git/catchy_aerial_interception
-export PYTHONPATH=""
-source /tmp/catchy-video-venv/bin/activate
-FRAME_OUTPUT_DIR="$(mktemp -d /tmp/catchy-upward-frames-XXXXXX)"
-python src/mujoco_4-1-2_px4_1-17_sim/tools/capture_upward_frames.py \
-  --port 5601 --frames 100 --output-dir "$FRAME_OUTPUT_DIR"
-deactivate
-```
-
-```bash
-# GUI: preview received frames without saving
-cd ~/Desktop/Git/catchy_aerial_interception
-export PYTHONPATH=""
-source /tmp/catchy-video-venv/bin/activate
-python src/mujoco_4-1-2_px4_1-17_sim/tools/capture_upward_frames.py \
-  --port 5601 --frames 100000 --show
-deactivate
-```
-
-`receive_frames()` သည် `(frame, pts_ns)` ပေးသည်။ `frame` သည် owned NumPy BGR array
-ဖြစ်ပြီး shape သည် `(height, width, 3)` ဖြစ်သည်။ Detection/tracking ကို receiver loop ထဲ
-ထည့်နိုင်သည်။ PTS သည် receiver pipeline time ဖြစ်ပြီး MuJoCo capture timestamp သို့မဟုတ်
-MAVLink နှင့် synchronized timestamp မဟုတ်ပါ။
-
-Receiver pipeline သည် `udpsrc → rtpjitterbuffer → rtph264depay → h264parse → avdec_h264
-→ videoconvert → BGR → appsink` ဖြစ်သည်။ Buffer အများဆုံး frame တစ်ခုသာ ထားသည်။
+နောင်တွင် detection/tracking အတွက် decoded frame လိုအပ်လျှင် နည်းလမ်းနှစ်ခုရှိသည်—
+QGC ကို တိုက်ရိုက် develop လုပ်ပြီး frame ထုတ်ယူခြင်း၊ သို့မဟုတ် sender တွင် လက်ခံသူ port တစ်ခု
+ပြန်ထည့်ခြင်း။ ဒီလို ပြန်ထည့်မှသာ QGC အပြင် အခြားလက်ခံသူ ရနိုင်မည်။
 
 ## $\color{red}{\text{၅။ စစ်ဆေးထားမှုနှင့် ကန့်သတ်ချက်}}$
 
 2026-12-14 တွင် EGL rendering ဖြင့် ရွေ့လျားနေသော overhead test object ကို H.264 encode
-လုပ်ကာ localhost receiver နှစ်ခုဆီပို့ပြီး တစ်ခုလျှင် `320×240` BGR frame `30` စီ
-decode/save လုပ်နိုင်ကြောင်း စမ်းသပ်ထားသည်။ Camera direction သည် body-up ဖြစ်ပြီး drone
-လှည့်ရာနောက် လိုက်ကြောင်း unit test ပါသည်။ QGC Daily `v5.1.5` ကို သီးခြား virtual
-display တွင် run ကာ မူလ encoder ၏ အစိမ်းရောင်အတန်းပြဿနာနှင့် ပြင်ပြီး encoder ၏
+လုပ်ပြီး QGC display path စစ်ဆေးထားသည်။ အရင် Python receiver နှစ်ခုသုံး decode/save
+စမ်းသပ်ချက်သည် လက်ရှိ QGC-only ပုံစံနှင့် မသက်ဆိုင်တော့ပါ။ Camera direction သည် body-up
+ဖြစ်ပြီး drone လှည့်ရာနောက် လိုက်ကြောင်း unit test ပါသည်။ QGC Daily `v5.1.5` ကို သီးခြား
+virtual display တွင် run ကာ မူလ encoder ၏ အစိမ်းရောင်အတန်းပြဿနာနှင့် ပြင်ပြီး encoder ၏
 ကောင်းမွန်သော video ပြသမှုကို နှိုင်းယှဉ်စမ်းသပ်ထားသည်။
 
 ဒီ implementation သည် RTP/H.264 ဖြစ်သည်။ H.265 နှင့် RTSP sender/server ကို မထည့်ထားပါ။
@@ -154,5 +121,4 @@ Default scene ထဲတွင် test target ကို အမြဲတမ်း�
 
 ရင်းမြစ်များ: [QGC video settings](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/settings_view/video.html),
 [QGC GStreamer examples](https://github.com/mavlink/qgroundcontrol/blob/master/src/VideoManager/GStreamer/README.md),
-[GStreamer appsink](https://gstreamer.freedesktop.org/documentation/app/appsink.html),
 [multiudpsink](https://gstreamer.freedesktop.org/documentation/udp/multiudpsink.html)။

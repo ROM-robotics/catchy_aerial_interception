@@ -34,8 +34,8 @@ class UpwardCameraTests(unittest.TestCase):
 
     def test_invalid_video_settings_rejected(self):
         model = mujoco.MjModel.from_xml_path(str(SIM_DIR / "models/box_frame_catchy_drone.xml"))
-        for kwargs in ({"fps": 0}, {"width": 641}, {"ports": (0,)},
-                       {"host": "localhost,other:5601"}, {"width": 4096}):
+        for kwargs in ({"fps": 0}, {"width": 641}, {"port": 0},
+                       {"host": "localhost,other:5600"}, {"width": 4096}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 UpwardVideo(model, **kwargs)
 

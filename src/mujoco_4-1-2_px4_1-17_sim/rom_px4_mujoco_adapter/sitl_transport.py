@@ -423,10 +423,9 @@ def main() -> None:
     parser.add_argument("--imu-hz", type=float, default=250.0)
     parser.add_argument("--gps-hz", type=float, default=10.0)
     parser.add_argument("--state-hz", type=float, default=50.0)
-    parser.add_argument("--video", action="store_true", help="send upward camera RTP/H.264 to QGC :5600 and Python :5601")
+    parser.add_argument("--video", action="store_true", help="send upward camera RTP/H.264 to QGC :5600")
     parser.add_argument("--video-host", default="127.0.0.1", help="destination IPv4/hostname")
     parser.add_argument("--video-port", type=int, default=5600, help="QGC destination port")
-    parser.add_argument("--video-frame-port", type=int, default=5601, help="Python destination port")
     parser.add_argument("--video-fps", type=int, default=30)
     parser.add_argument("--video-width", type=int, default=640)
     parser.add_argument("--video-height", type=int, default=480)
@@ -460,11 +459,10 @@ def main() -> None:
             except ImportError:
                 from upward_video import UpwardVideo
             transport.video = UpwardVideo(
-                model, host=args.video_host, ports=(args.video_port, args.video_frame_port),
+                model, host=args.video_host, port=args.video_port,
                 fps=args.video_fps, width=args.video_width, height=args.video_height,
             )
-            print(f"Upward H.264 video → {args.video_host}:{args.video_port} (QGC), "
-                  f":{args.video_frame_port} (Python)", flush=True)
+            print(f"Upward H.264 video → {args.video_host}:{args.video_port} (QGC)", flush=True)
         if args.viewer:
             try:
                 from .follow_viewer import FollowViewer
