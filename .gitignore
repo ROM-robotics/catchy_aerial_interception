@@ -9,3 +9,4 @@
 
 # test_detection_counts sweep logs
 output_*.txt
+output*
