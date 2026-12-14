@@ -29,23 +29,21 @@ Wi-Fi / 4G / Radio Link မှတစ်ဆင့် ပို့နိုင်�
 
 ## $\color{red}{\text{Q1. အခု လက်ရှိ video stream က ဘယ်နည်းလမ်းကို သုံးထားတာလဲ?}}$
 
-**နည်းလမ်း (ဂ) ရဲ့ software ဖြင့် video encode လုပ်ပြီး network မှတစ်ဆင့် ပို့တဲ့ပုံစံကို သုံးထားပါတယ်။**
+**နည်းလမ်း (ဂ) ရဲ့ software video pipeline ကို သုံးထားပါတယ် — ဒါပေမယ့် network မဟုတ်ဘဲ virtual camera အဖြစ် ထုတ်ပေးတာပါ။**
 လက်ရှိ MuJoCo simulation မှာတော့ Companion Computer နဲ့ CSI/USB Camera အစား
 simulation run နေတဲ့ computer နဲ့ MuJoCo ရဲ့ `upward` camera ကို သုံးထားပါတယ်။
-Default အနေနဲ့ စက်တစ်လုံးတည်းရှိ localhost (`127.0.0.1`) ဆီ ပို့ပါတယ်။
-Wi-Fi / 4G / Radio Link hardware ကို လက်ရှိ pipeline မှာ မသုံးထားပါ။
+`v4l2loopback` က `/dev/video9` ဆိုတဲ့ virtual V4L2 capture device ဖန်တီးပေးပြီး
+QGC က ဒါကို USB camera အဖြစ် ဖတ်တယ်။ Wi-Fi / 4G / Radio Link hardware ကို မသုံးထားပါဘူး။
 
-ပို့ဆောင်ပုံက **MuJoCo upward camera → RGB frames → GStreamer x264enc → H.264 → RTP/UDP** ဖြစ်ပါတယ်။
-`rtph264pay` က H.264 ကို RTP packet များအဖြစ် ထုပ်ပိုးပြီး `multiudpsink` က
-တစ်ကြိမ် encode လုပ်ထားတဲ့ stream ကို QGC တစ်ခုတည်းဆီ ပို့ပါတယ်။
-Python/OpenCV receiver ကို ဖယ်ရှားထားပါတယ်။
+ပို့ဆောင်ပုံက **MuJoCo upward camera → RGB frames → `videoconvert` → `YUY2` → `v4l2sink` → `/dev/video9`** ဖြစ်ပါတယ်။
+H.264 encode၊ RTP packet နဲ့ UDP `5600` ကို ဖယ်ရှားထားပါတယ်။ Python/OpenCV receiver လည်း မရှိတော့ပါဘူး။
 
-| လက်ခံသူ | Default လိပ်စာ | လက်ခံပုံ |
+| လက်ခံသူ | Default device | လက်ခံပုံ |
 | --- | --- | --- |
-| QGroundControl (QGC) | `127.0.0.1:5600` | Video Source ကို `UDP h.264 Video Stream` ရွေးပြီး UDP port `5600` သတ်မှတ်ပါတယ်။ |
+| QGroundControl (QGC) | `/dev/video9` | Video Source ထဲက `MuJoCo Fake Cam` USB camera ကို ရွေးပါတယ်။ |
 
 လက်ရှိ stream ကို `--video` ဖြင့် ဖွင့်ရပြီး default video settings က `640×480`၊
-`30 FPS`၊ H.264 bitrate `2000 kbit/s` ဖြစ်ပါတယ်။
+`30 FPS`, raw `YUY2` ဖြစ်ပါတယ်။
 ဒီ implementation မှာ Analog VTX၊ Digital Air Unit / Ground Unit နဲ့ RTSP server မပါပါ။
 
 Implementation ကို [video sender](../src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/upward_video.py)၊
@@ -78,8 +76,8 @@ HM30 ရဲ့ `20 km` ကိန်းဂဏန်းအတွက် [SIYI offic
 Radio hardware၊ antenna၊ ပို့အား၊ line of sight၊ interference နဲ့ လိုအပ်တဲ့ video quality ကို နှိုင်းယှဉ်ရပါမယ်။
 RTP/UDP သို့မဟုတ် RTSP ရွေးခြင်းတစ်ခုတည်းက radio range ကို မတိုးပေးပါ။
 
-လက်ရှိ repo က localhost simulation stream ဖြစ်လို့ ပြင်ပ radio range ကို မစမ်းသပ်ထားပါ။
-`--video-host` ပြောင်းရုံနဲ့ 4G Internet မှတစ်ဆင့် အလိုအလျောက် ကြည့်နိုင်မှာမဟုတ်ဘဲ
+လက်ရှိ repo က localhost virtual camera stream ဖြစ်လို့ ပြင်ပ radio range ကို မစမ်းသပ်ထားပါ။
+`--video-device` ပြောင်းရုံနဲ့ 4G Internet မှတစ်ဆင့် အလိုအလျောက် ကြည့်နိုင်မှာမဟုတ်ဘဲ
 modem၊ network routing နဲ့ လိုအပ်သလို VPN/relay စီစဉ်ပေးရပါမယ်။
 
 ## $\color{red}{\text{Q3. အဲ့ဒီနည်းလမ်း ၃ မျိုးလုံးကို QGroundControl က support ပေးလား?}}$
@@ -103,7 +101,7 @@ Android က external camera ကို app တွေဆီ ပေးသုံး�
 Cloud service တစ်ခုက browser ထဲမှာ video ပြနိုင်တာနဲ့ QGC မှာပါ အလိုအလျောက်ပြနိုင်မယ်လို့ မဆိုလိုပါ။
 MAVLink telemetry ချိတ်ဆက်မိတာတစ်ခုတည်းကလည်း video ရောက်နေပြီလို့ မဆိုလိုပါ။
 
-လက်ရှိ repo ရဲ့ နည်းလမ်း (ဂ) အတွက်တော့ **`UDP h.264 Video Stream` + port `5600`** ကို သုံးပါတယ်။
+လက်ရှိ repo ရဲ့ နည်းလမ်း (ဂ) အတွက်တော့ **USB camera `MuJoCo Fake Cam` (`/dev/video9`)** ကို သုံးပါတယ်။
 အသေးစိတ်ကို [Upward camera stream အသုံးပြုနည်း](./04_upward_camera_stream.md) မှာ ကြည့်နိုင်ပါတယ်။
 
 ## $\color{red}{\text{Q4. Digital Air Unit နဲ့ Ground Unit တို့က IP address နဲ့ သွားတာလား?}}$
@@ -307,7 +305,7 @@ EV800D မှာ **AV input ပါပေမယ့် AV/video output မပါ�
 3. **Latency** — `Low Latency Mode` ဖွင့်ပါ။ QGC ရဲ့ stream အတွက် default RTP jitter `80 ms` ဖြစ်ပြီး analog dongle ကိုယ်တိုင် ~`100 ms` ရှိတယ်။
 4. **Interlace** — QGC docs အရ GStreamer က `576i` interlaced ကို deinterlace မလုပ်တော့ ရွေ့လျားနေတဲ့ အစွန်းတွေ သွား (comb) ဖြစ်တတ်တယ် — encoder က progressive ပို့နိုင်ရင် ပြောင်းပါ။
 
-**အဟောင်း QGC (USB camera source မပါရင်)** — QGC ကို ပြန်ရေးစရာမလိုဘဲ ဒီ repo ရဲ့ လက်ရှိ `:5600` pipeline ကို ပြန်သုံးနိုင်ပါတယ်။
+**အဟောင်း QGC (USB camera source မပါရင်)** — QGC ကို ပြန်ရေးစရာမလိုဘဲ ယခင် `:5600` pipeline ကို ပြန်သုံးနိုင်ပါတယ် (လက်ရှိ code မှာတော့ v4l2 default ဖြစ်ပါတယ်)။
 USB dongle ကို V4L2 ကနေဖတ်ပြီး H.264/RTP အဖြစ် ပြောင်းပို့ရုံပါ:
 
 ```bash
@@ -318,7 +316,7 @@ gst-launch-1.0 v4l2src device=/dev/video0 ! \
   udpsink host=127.0.0.1 port=5600
 ```
 
-ပြီးရင် QGC မှာ `Source = UDP h.264`, `UDP URL = 0.0.0.0:5600` ရွေးပါ — ဒါက Q1 ထဲက လက်ရှိ video path နဲ့ အတူတူပါပဲ။
+ပြီးရင် QGC မှာ `Source = UDP h.264`, `UDP URL = 0.0.0.0:5600` ရွေးပါ — ဒါက ယခင် UDP video path ဖြစ်ပါတယ်။
 
 **QGC ကို တကယ် ပြန်လုပ်ချင်ရင်တော့** decoder အသစ်ရေးစရာမလိုဘဲ
 [VideoManager.cc](https://github.com/Mavlink/qgroundcontrol/blob/master/src/VideoManager/VideoManager.cc) ထဲက
@@ -369,17 +367,17 @@ GUI thread မှာ inference မလုပ်ပါနဲ့ — queue တစ�
 - **Interlace:** `576i` ကို GStreamer က deinterlace မလုပ်တော့ ရွေ့လျားနေတဲ့ အစွန်းတွေ သွား (comb) ဖြစ်တတ်တယ် — သေးငယ်တဲ့ object detection ကို ထိခိုက်နိုင်လို့ QGC display/encoder က progressive ပို့နိုင်ရင် ပြောင်းပါ။
 - **Compute:** 640×480@30 မှာ GPU (Jetson/RTX) ဆို 30 FPS+ ရနိုင်ပြီး CPU-only ဆို 5–15 FPS လောက်ပဲ မျှော်လင့်ပါ။ Inference ကို capture thread ကနေ ခွဲထားပြီး run ပါ။
 
-ဒီ repo ထဲမှာ detector မရှိသေးပါ — **QGC source tree ထဲ အသစ်ထည့်ရမယ့် component** အဖြစ် မှတ်ထားပါ။ ဒီ repo ရဲ့ `:5600` sender နဲ့ ဘာမှ မဆိုင်ပါဘူး။
+ဒီ repo ထဲမှာ detector မရှိသေးပါ — **QGC source tree ထဲ အသစ်ထည့်ရမယ့် component** အဖြစ် မှတ်ထားပါ။ ဒီ repo ရဲ့ `/dev/video9` sender နဲ့ ဘာမှ မဆိုင်ပါဘူး။
 
 ရင်းမြစ်များ: [QGC VideoReceiver](https://github.com/Mavlink/qgroundcontrol/blob/master/src/VideoManager/Receiver/VideoReceiver.h), [QtMultimediaVideoReceiver.cc](https://github.com/Mavlink/qgroundcontrol/blob/master/src/VideoManager/QtMultimedia/QtMultimediaVideoReceiver.cc), [QGCQVideoSinkController](https://github.com/Mavlink/qgroundcontrol/blob/master/src/VideoManager/GStreamer/Sink/QGCQVideoSinkController.h), [VideoStreamController](https://github.com/Mavlink/qgroundcontrol/blob/master/src/VideoManager/Streams/VideoStreamController.h), [VideoScreenshot.cc](https://github.com/Mavlink/qgroundcontrol/blob/master/src/VideoManager/Receiver/VideoScreenshot.cc), [QGC VideoView.qml](https://github.com/Mavlink/qgroundcontrol/blob/master/src/VideoManager/Qml/VideoView.qml), [Qt QVideoSink](https://doc.qt.io/qt-6/qvideosink.html), [Ultralytics YOLO predict](https://docs.ultralytics.com/modes/predict/)။
 
 ## $\color{red}{\text{Q9. MuJoCo video stream ကို /dev/videoX အဖြစ် publish လုပ်လို့ရမလား?}}$
 
-**ဖြစ်နိုင်ပါတယ်။** MuJoCo core ကို ပြင်စရာ မလိုဘဲ ဒီ repo ထဲက `UpwardVideo` ရဲ့ GStreamer command ကိုပဲ ပြောင်းရမယ်။ လောလောဆယ် code တော့ မပြင်ရသေးပါဘူး။
+**ဖြစ်နိုင်ပါတယ်။** MuJoCo core ကို ပြင်စရာ မလိုဘဲ ဒီ repo ထဲက `UpwardVideo` ရဲ့ GStreamer command ကိုပဲ ပြောင်းရမယ်။ **ဒီအတိုင်း implement လုပ်ပြီးပါပြီ** — `--video` က `/dev/video9` ကို default အဖြစ် ထုတ်ပါတယ်။
 
 ### $\color{cyan}{\text{လက်ရှိနဲ့ ပြောင်းမယ့် pipeline}}$
 
-- လက်ရှိ: `fdsrc → rawvideoparse → videoconvert → x264enc → rtph264pay → multiudpsink :5600`
+- ယခင်: `fdsrc → rawvideoparse → videoconvert → x264enc → rtph264pay → multiudpsink :5600`
 - အသစ်: `fdsrc → rawvideoparse → videoconvert → video/x-raw,format=YUY2,width=640,height=480,framerate=30/1 → v4l2sink device=/dev/video9 sync=false`
 - `v4l2loopback` က virtual V4L2 capture device ဖန်တီးပေးတယ်။ QGC က `/dev/video9` ကို **USB camera** အဖြစ် မြင်ပြီး `Settings → Video → Source` ထဲကနေ ရွေးလို့ရတယ်။
 - Q8 ထဲက detector hook ကလည်း အတူတူပဲ သုံးလို့ရတယ် — QGC က device ကို ပိုင်ပြီး detector က သူ့ `QVideoSink` ကိုပဲ နားထောင်တယ်။
@@ -436,7 +434,7 @@ v4l2-ctl -d /dev/video9 --list-formats-ext
 1. `video.submit()` ကို `FollowViewer._simulate()` ထဲက `with self.lock:` **အပြင်ဘက်** ရွှေ့ပါ — state copy က အလွန်သေးပေမယ့် scene lock ထဲမှာ မထားတာ ပိုသန့်တယ်။
 2. တိုင်းတာပြီးမှ ဒုတိယ writer thread ထည့်ပါ — renderer thread က frame ကို `queue(maxsize=1)` ထဲထည့်၊ writer thread က stdin ကို သီးသန့်ကိုင်။ **stdin write က တကယ် နှေးမှသာ လိုတယ်**၊ အခုအဆင့်မှာ မလိုအပ်သေးဘူး။
 3. Startup မှာ `/dev/video9` ရှိမရှိနဲ့ caps ညှိနှိုင်းမှုကို စစ်ပြီး error ပြပါ (လက်ရှိ `15 s` ready timeout နဲ့ တွဲပြီး)။
-4. `:5600` နဲ့ `v4l2` **နှစ်ခုလုံး** လိုရင် Python မှာ writer နှစ်ခု မဟုတ်ဘဲ GStreamer `tee` တစ်ခုတည်းကနေ ခွဲပို့ပါ။
+4. `:5600` UDP path ကို နောင်မှ ပြန်ထည့်ပြီး `v4l2` နဲ့ **နှစ်ခုလုံး** လိုရင် Python မှာ writer နှစ်ခု မဟုတ်ဘဲ GStreamer `tee` တစ်ခုတည်းကနေ ခွဲပို့ပါ။
 
 ### $\color{cyan}{\text{Thread map}}$
 
@@ -448,6 +446,118 @@ v4l2-ctl -d /dev/video9 --list-formats-ext
 | `gst-launch-1.0` subprocess | `v4l2sink` → `/dev/video9` |
 | QGC (နောင်မှာ) | `QVideoSink` + detector (Q8 အတိုင်း) |
 
-**Code တော့ မပြင်ထားပါဘူး။**
+**ဒီ design အတိုင်း implement လုပ်ပြီးပါပြီ** — `UpwardVideo` က v4l2sink ကို default အဖြစ် သုံးပါတယ်။
 
 ရင်းမြစ်များ: [upward_video.py](../src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/upward_video.py), [sitl_transport.py](../src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/sitl_transport.py), [follow_viewer.py](../src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/follow_viewer.py), [GStreamer v4l2sink](https://gstreamer.freedesktop.org/documentation/video4linux2/v4l2sink.html)။
+
+## $\color{red}{\text{Q11. sudo modprobe က ဘာလို့ လုပ်ရတာလဲ?}}$
+
+**`v4l2loopback` က kernel module ဖြစ်လို့ပါ။** `/dev/video9` ဆိုတာ Python ဖန်တီးတဲ့ file မဟုတ်ဘဲ kernel က ပေးအပ်တဲ့ virtual V4L2 capture device ဖြစ်တယ်။ Kernel space ထဲ module ထည့်တာဆိုတော့ root privilege လိုပါတယ်။ Python/GStreamer ကတော့ module load ပြီးရင် အဲ့ဒီ device ပေါ်ကို frame ရေးရုံပဲ — sudo မလိုပါဘူး။
+
+### $\color{cyan}{\text{modprobe parameters တွေရဲ့ အဓိပ္ပာယ်}}$
+
+```bash
+cd ~/Desktop/Git/catchy_aerial_interception
+sudo modprobe v4l2loopback video_nr=9 card_label="MuJoCo Fake Cam" exclusive_caps=1
+```
+
+| Parameter | ရည်ရွယ်ချက် |
+| --- | --- |
+| `video_nr=9` | `/dev/video9` device node ဖန်တီးပေးတယ်။ |
+| `card_label="MuJoCo Fake Cam"` | QGC `Video Source` dropdown မှာ ပြမယ့်နာမည်။ |
+| `exclusive_caps=1` | Format တစ်ခုတည်းပဲ advertise လုပ်တယ် — QGC/Chrome က လွဲညှိပြီး အစိမ်း/မည်း frame မပြအောင်။ |
+
+### $\color{cyan}{\text{ဘယ်အချိန်လုပ်ရမလဲ၊ ဘယ်လောက်ကြာလဲ}}$
+
+- Boot တိုင်း တစ်ကြိမ် လိုပါတယ်။ Reboot လုပ်ရင် module ပြန်ကျသွားတယ်။
+- ဖယ်ချင်ရင် `sudo modprobe -r v4l2loopback` သုံးပါ။
+- Module မရှိရင် `/dev/video9` မပေါ်ဘူး — `v4l2sink` က device မတွေ့လို့ GStreamer ထွက်သွားပြီး `UpwardVideo` က error ပြပါတယ်။
+
+### $\color{cyan}{\text{စိတ်မထောင့်ရန်}}$
+
+- Simulator တစ်ခုလုံးကို root အဖြစ် မ run ပါနဲ့ — module load အတွက်ပဲ sudo လိုတယ်။
+- Device permission (`root:video`, `660`) ရှိရင် user က `video` group ထဲပါရမယ်။ မပါရင် `sudo usermod -aG video $USER` ပြီး login ပြန်ဝင်ပါ။
+- Kernel နဲ့ module version ကိုက်ရမယ်။ ဒီစက်မှာ `/lib/modules/6.8.0-149-generic/kernel/v4l2loopback/v4l2loopback.ko` ရှိပါတယ်။
+- Secure Boot ဖွင့်ထားရင် unsigned module ကို ငြင်းနိုင်တယ် — အဲဒီအခါ module ကို sign လုပ်ပြီး MOK ထည့်ရမယ်။
+- Pure userspace နည်း မရှိပါဘူး — QGC က V4L2 device ကိုပဲ USB camera အဖြစ် မျှော်လင့်တာမို့ kernel module က လိုအပ်တယ်။
+
+ရင်းမြစ်များ: [v4l2loopback](https://github.com/umlaeute/v4l2loopback), [modprobe manual](https://man7.org/linux/man-pages/man8/modprobe.8.html), [GStreamer v4l2sink](https://gstreamer.freedesktop.org/documentation/video4linux2/v4l2sink.html)။
+
+## $\color{red}{\text{Q12. Simulation run တိုင်း modprobe လုပ်ရမလား?}}$
+
+**မဟုတ်ပါဘူး — simulation run တိုင်း မဟုတ်ဘဲ `boot` တိုင်း တစ်ကြိမ်ပဲ လိုပါတယ်။**
+
+`v4l2loopback` က kernel ထဲ load ဖြစ်နေတာမို့ tmux session ပိတ်/ပြန်ဖွင့်၊ Python process ပြန်စ၊ QGC ပြန်ဖွင့်တာတွေကြောင့် ပြန်ကျသွားမှာ မဟုတ်ပါဘူး။ `/dev/video9` ဆက်ရှိနေမယ်။
+
+### $\color{cyan}{\\text{Module ရှိနေပြီလား စစ်နည်း}}$
+
+```bash
+lsmod | grep v4l2loopback
+v4l2-ctl --list-devices
+```
+
+`MuJoCo Fake Cam` နဲ့ `/dev/video9` ပေါ်နေရင် `modprobe` ထပ်မလုပ်ဘဲ simulation ကို တိုက်ရိုက် run လို့ရပါတယ်။
+
+### $\color{cyan}{\\text{ထပ်လုပ်ရမယ့်အချိန်}}$
+
+| အခြေအနေ | လုပ်ရမယ့်အရာ |
+| --- | --- |
+| Computer ကို reboot လုပ်ပြီး | `sudo modprobe v4l2loopback video_nr=9 card_label="MuJoCo Fake Cam" exclusive_caps=1` ပြန်လုပ်ပါ။ |
+| `sudo modprobe -r v4l2loopback` လုပ်ထား | ပြန် load လုပ်ပါ။ |
+| Kernel upgrade လုပ်ထား | Module အသစ်အတွက် ပြန် load လုပ်ပါ။ |
+
+### $\color{cyan}{\\text{Parameter ပြောင်းချင်ရင်}}$
+
+Module load ဖြစ်နေပြီးသားဆို `modprobe` ကို ထပ်ခေါ်ရုံနဲ့ parameter အသစ် မကျသွားပါဘူး။ အရင် unload လုပ်ပြီးမှ ပြန် load ရပါတယ်။ Unload မလုပ်ခင် QGC နဲ့ video sender ကို ပိတ်ထားပါ။
+
+### $\color{cyan}{\\text{Boot တိုင်း အလိုအလျောက် load ချင်ရင်}}$
+
+`modules-load.d` က module နာမည်ပဲ ယူတာမို့ option တွေကို `modprobe.d` ထဲ သီးခြားထည့်ရပါတယ်။
+
+```bash
+echo 'v4l2loopback' | sudo tee /etc/modules-load.d/v4l2loopback.conf
+echo 'options v4l2loopback video_nr=9 card_label="MuJoCo Fake Cam" exclusive_caps=1' | sudo tee /etc/modprobe.d/v4l2loopback.conf
+```
+
+ပြီးရင် reboot လုပ်စစ်ပါ။ လောလောဆယ်တော့ လက်စွဲအတိုင်း တစ်ကြိမ် load ပြီးရင် လုံလောက်ပါတယ်။
+
+ရင်းမြစ်များ: [modules-load.d manual](https://www.freedesktop.org/software/systemd/man/latest/modules-load.d.html), [modprobe.d manual](https://man7.org/linux/man-pages/man5/modprobe.d.5.html), [v4l2loopback](https://github.com/umlaeute/v4l2loopback)။
+
+## $\color{red}{\text{Q13. QGroundControl မှာ ဘာပြောင်းရမလဲ?}}$
+
+**QGC ကို UDP receiver အဖြစ် မဟုတ်ဘဲ USB camera receiver အဖြစ် ပြောင်းရပါတယ်။** Sender က `/dev/video9` ကို virtual webcam အဖြစ် ရေးပေးနေလို့ QGC က V4L2 device ကို ဖတ်ရပါမယ်။
+
+### $\color{cyan}{\text{ပြောင်းရမယ့် settings}}$
+
+QGC → **Application Settings → Video** (သို့မဟုတ် **General → Video**) ထဲမှာ:
+
+| Setting | Value |
+| --- | --- |
+| Video Source | `MuJoCo Fake Cam` (attached USB camera) |
+| USB Camera Format | `YUYV` / `YUY2` — sender နဲ့ တူရမယ် |
+| Disabled When Disarmed ရှိလျှင် | ပိတ်ထားပါ — disarmed အချိန်မှာလည်း ကြည့်ရန် |
+| UDP port / RTSP URL / GStreamer command | ထည့်စရာ မလိုပါ |
+
+အရင် `UDP h.264 Video Stream` + port `5600` ကို ရွေးထားရင် ပြောင်းပါ။ လက်ရှိ sender က `:5600` ကို မပို့တော့လို့ အဲဒီ setting နဲ့ video မရောက်ပါဘူး။
+
+### $\color{cyan}{\text{လုပ်နည်း}}$
+
+1. QGC ကို ဖွင့်ထားရင် ပိတ်ပါ (သို့မဟုတ် settings ပြောင်းပြီး QGC ကို restart လုပ်ပါ)။
+2. `sudo modprobe ...` လုပ်ပြီး `/dev/video9` ပေါ်နေကြောင်း စစ်ပါ။
+3. QGC ကို ပြန်ဖွင့်ပြီး Video Source ထဲက `MuJoCo Fake Cam` ကို ရွေးပါ။
+4. Fly View ကို ဖွင့်ပြီး video tile ကို ကြည့်ပါ။
+
+**`test_trials` က QGC video source ကို ကိုယ်စား မပြောင်းပေးပါဘူး** — PX4/QGC MAVLink ချိတ်ဆက်မှုကိုပဲ စစ်တယ်။ ဒါကြောင့် ဒီ setting ကို တစ်ကြိမ် ကိုယ်တိုင်ပြောင်းထားရပါတယ်။
+
+### $\color{cyan}{\text{မပေါ်ရင် စစ်ရမယ့်အရာ}}$
+
+| လက္ခဏာ | စစ်နည်း / ပြင်နည်း |
+| --- | --- |
+| Dropdown ထဲမှာ `MuJoCo Fake Cam` မပါ | `v4l2-ctl --list-devices` နဲ့ `/dev/video9` ရှိမရှိစစ်ပါ။ Module မပါရင် Q12 အတိုင်း load လုပ်ပြီး QGC ကို restart လုပ်ပါ။ User က `video` group ထဲပါမရင် `sudo usermod -aG video $USER` ပြီး login ပြန်ဝင်ပါ။ |
+| ကင်မရာပေါ်ပေမယ့် မည်း/အစိမ်း frame | Format ကို `YUY2` သို့မဟုတ် `YUYV` သို့ ပြောင်းပါ။ `exclusive_caps=1` နဲ့ module load ထားကြောင်း စစ်ပါ။ |
+| Sender log မှာ `Upward video → /dev/video9 (v4l2loopback)` ပါပေမယ့် QGC မှာ မမြင်ရ | QGC က သီးခြား process ဖြစ်လို့ setting ကို ပြန်စစ်ပါ — ဟောင်းနေရင် UDP `5600` ကို ရှာနေတုန်း ဖြစ်နိုင်တယ်။ |
+| Reboot ပြီးနောက် ပျောက်သွား | Boot တိုင်း module ပြန်လုပ်ရတာမို့ Q12/Q13 အတိုင်း ပြန်စစ်ပါ။ |
+
+QGC အတွင်း decoded frame ကို နောင်မှ detector ချိတ်ချင်ရင် Q8 အတိုင်း `QVideoSink` ကနေ ယူပါ — ဒီ Q13 က video source ရွေးတာပဲ ဖြစ်ပါတယ်။
+
+ရင်းမြစ်များ: [04_upward_camera_stream.md](./04_upward_camera_stream.md), [QGC Video settings](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/settings_view/video.html), [GStreamer v4l2sink](https://gstreamer.freedesktop.org/documentation/video4linux2/v4l2sink.html)။

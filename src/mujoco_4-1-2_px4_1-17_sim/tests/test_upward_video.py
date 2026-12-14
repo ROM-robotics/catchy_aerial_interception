@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import mujoco
 import numpy as np
@@ -34,10 +35,26 @@ class UpwardCameraTests(unittest.TestCase):
 
     def test_invalid_video_settings_rejected(self):
         model = mujoco.MjModel.from_xml_path(str(SIM_DIR / "models/box_frame_catchy_drone.xml"))
-        for kwargs in ({"fps": 0}, {"width": 641}, {"port": 0},
-                       {"host": "localhost,other:5600"}, {"width": 4096}):
+        for kwargs in ({"fps": 0}, {"width": 641}, {"device": 0},
+                       {"device": "video9"}, {"device": "/dev/video9;rm"},
+                       {"width": 4096}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 UpwardVideo(model, **kwargs)
+
+    def test_v4l2sink_command(self):
+        model = mujoco.MjModel.from_xml_path(str(SIM_DIR / "models/box_frame_catchy_drone.xml"))
+        with mock.patch("rom_px4_mujoco_adapter.upward_video.shutil.which",
+                        return_value="gst-launch-1.0"), \
+             mock.patch("rom_px4_mujoco_adapter.upward_video.threading.Thread"), \
+             mock.patch("rom_px4_mujoco_adapter.upward_video.threading.Event.wait",
+                        return_value=True):
+            video = UpwardVideo(model)
+        self.assertIn("v4l2sink", video.command)
+        self.assertIn("device=/dev/video9", video.command)
+        self.assertIn("video/x-raw,format=YUY2,width=640,height=480,framerate=30/1",
+                      video.command)
+        self.assertNotIn("x264enc", video.command)
+        self.assertNotIn("multiudpsink", video.command)
 
 
 if __name__ == "__main__":

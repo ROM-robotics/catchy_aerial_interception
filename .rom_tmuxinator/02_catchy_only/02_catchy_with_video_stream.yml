@@ -1,6 +1,6 @@
 # Start: tmuxinator start -p .rom_tmuxinator/02_catchy_only/02_catchy_with_video_stream.yml
 # Stop: tmux kill-session -t catchy_adapter
-# QGC Video Source: UDP h.264 Video Stream, UDP port: 5600
+# QGC Video Source: MuJoCo Fake Cam (USB camera), /dev/video9
 name: catchy_adapter
 root: ~/Desktop/Git/catchy_aerial_interception
 startup_window: CatchyDrone

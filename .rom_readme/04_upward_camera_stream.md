@@ -5,33 +5,49 @@ Drone စောင်းလျှင် camera လည်း လိုက်စ�
 Optical centre သည် body origin အပေါ် `0.285 m`၊ vertical FOV သည် `90°` ဖြစ်သည်။
 လက်ရှိ top pod ကိုသုံးပြီး camera ထပ်ထည့်ခြင်းက physics mass ကို မပြောင်းပါ။
 
-ပို့ဆောင်ပုံမှာ MuJoCo RGB → GStreamer H.264 encoder → RTP/UDP ဖြစ်သည်။
-တစ်ကြိမ် encode လုပ်ပြီး QGC `5600` ဆီသာ ပို့သည်။ Python/OpenCV receiver ကို ဖယ်ရှားထားသည်။
-QGC window ထဲက screen capture မဟုတ်ပါ။ QGC အတွင်း decoded frame ကို တိုက်ရိုက်ရယူလိုလျှင်
-QGC source ထဲ ထပ်မံချိတ်ဆက်ရမည်။
+ပို့ဆောင်ပုံမှာ **MuJoCo RGB → GStreamer `videoconvert` → `YUY2` raw frame → `v4l2sink` → `/dev/video9`** ဖြစ်သည်။
+`v4l2loopback` က virtual V4L2 capture device ဖန်တီးပေးပြီး QGC က ဒါကို **USB camera** အဖြစ် မြင်သည်။
+H.264/RTP/UDP `5600` နှင့် Python/OpenCV receiver `5601` တို့ မရှိတော့ပါ။
+QGC အတွင်း decoded frame ကို နောင်မှ detector ချိတ်လိုလျှင် Q8/Q10 အတိုင်း `QVideoSink` ကိုသုံးပါ။
 
 ## $\color{red}{\text{၁။ Dependencies}}$
 
 Simulation အတွက် လက်ရှိ `.venv` ကို သုံးသည်။ Video sender အတွက် Python dependency အသစ်မလိုပါ။
-System တွင် `gst-launch-1.0`, `rawvideoparse`, `videoconvert`, `x264enc`, `h264parse`,
-`rtph264pay`, `multiudpsink` plugins လိုသည်။ PyGObject, GstVideo, OpenCV receiver မလိုတော့ပါ။
+System တွင် `gst-launch-1.0`, `rawvideoparse`, `videoconvert`, `v4l2sink`, `v4l2-ctl` နှင့်
+kernel module `v4l2loopback` လိုသည်။ `x264enc`, `h264parse`, `rtph264pay`, `multiudpsink`,
+libav, PyGObject, OpenCV receiver မလိုတော့ပါ။
 
 Ubuntu တွင် dependencies မရှိသေးလျှင် အောက်ပါအတိုင်း install လုပ်ပါ။
 
 ```bash
 cd ~/Desktop/Git/catchy_aerial_interception
 sudo apt-get install gstreamer1.0-tools gstreamer1.0-plugins-base \
-  gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-  gstreamer1.0-plugins-ugly gstreamer1.0-libav
+  gstreamer1.0-plugins-good v4l-utils
 ```
 
-## $\color{red}{\text{၂။ Simulation နှင့် video sender}}$
+## $\color{red}{\text{၂။ v4l2loopback device ဖန်တီးခြင်း}}$
+
+Simulation မစမီ တစ်ကြိမ် module ကို load လုပ်ပါ။ `exclusive_caps=1` က QGC က
+format တစ်ခုတည်းကိုပဲ ညှိနှိုင်းစေပြီး အစိမ်း/မည်း frame ပြဿနာကို ရှောင်ပေးသည်။
+
+```bash
+cd ~/Desktop/Git/catchy_aerial_interception
+sudo modprobe v4l2loopback video_nr=9 card_label="MuJoCo Fake Cam" exclusive_caps=1
+v4l2-ctl --list-devices
+v4l2-ctl -d /dev/video9 --list-formats-ext
+```
+
+`MuJoCo Fake Cam` နှင့် `/dev/video9` ပေါ်လာလျှင် အဆင်ပြေပြီ။ Module ကို ပြန်ဖယ်လိုလျှင်
+`sudo modprobe -r v4l2loopback` သုံးပါ။ Secure Boot ဖွင့်ထားပြီး module ကို ငြင်းလျှင်
+sign/MOK လုပ်ရမည်။
+
+## $\color{red}{\text{၃။ Simulation နှင့် video sender}}$
 
 လက်ရှိ SITL instance ကို ပိတ်ပြီး launcher တစ်ခုသာ run ပါ။
-Default သည် `640×480`, `30 FPS`, H.264 `2000 kbit/s` ဖြစ်သည်။
+Default သည် `640×480`, `30 FPS`, raw `YUY2` ဖြစ်သည်။
 Launcher က `--video` အတွက် `MUJOCO_GL=egl` ကို default ပေးသဖြင့် EGL driver လိုသည်။
-Camera rendering/encoding ကို worker thread မှာ လုပ်ပြီး physics thread က snapshot တစ်ခုသာ
-queue ထဲပေးသည်။ Worker နှေးလျှင် frame အဟောင်းကို ဖယ်ပြီး အသစ်သာ ဆက်ထားသည်။
+Camera rendering နှင့် GStreamer stdin write ကို worker thread မှာ လုပ်ပြီး physics thread က
+snapshot တစ်ခုသာ queue ထဲပေးသည်။ Worker နှေးလျှင် frame အဟောင်းကို ဖယ်ပြီး အသစ်သာ ဆက်ထားသည်။
 
 ```bash
 # GUI: flight viewer + upward video sender
@@ -51,59 +67,48 @@ GUI viewer နှင့် headless command ကို တစ်ပြိုင�
 cd ~/Desktop/Git/catchy_aerial_interception
 export PYTHONPATH=""
 source src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/activate
-MUJOCO_GL=egl bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_sitl.sh \
+MUJOCO_GL=egl bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_sitl.sh \
   --video --seconds 60
 deactivate
 ```
 
-`--video-host`, `--video-port`, `--video-width`, `--video-height`, `--video-fps` ဖြင့် ပြောင်းနိုင်သည်။
+`--video-device` ဖြင့် `/dev/video9` အစား အခြား loopback device ပြောင်းနိုင်သည်။
+`--video-width`, `--video-height`, `--video-fps` ဖြင့်လည်း ပြောင်းနိုင်သည်။
 Width ကို `4` နှင့်စားပြတ်ပြီး height ကို `2` နှင့်စားပြတ်ရမည်။
 Model offscreen framebuffer `1280×720` ထက် မကျော်ရပါ။
 အခြား model သုံးလျှင် `upward` ဟု အမည်ပေးထားသော camera လိုသည်။
 `--video` သည် ပုံမှန် bridge/viewer mode အတွက်ဖြစ်ပြီး `--hover-test` mode တွင် မပါပါ။
 
-## $\color{red}{\text{၃။ QGroundControl settings}}$
+## $\color{red}{\text{၄။ QGroundControl settings}}$
 
 QGC version အလိုက် Application Settings → Video သို့မဟုတ် General → Video ထဲဝင်ပါ။
 
 | Setting | Value |
 |---|---|
-| Video Source | UDP h.264 Video Stream |
-| UDP Port / UDP URL | `5600` / `0.0.0.0:5600` |
-| Video backend ရွေးနိုင်လျှင် | GStreamer |
+| Video Source | `MuJoCo Fake Cam` (attached USB camera) |
+| USB Camera Format | `YUYV` / `YUY2` (sender နဲ့ တူရမယ်) |
 | Disabled When Disarmed ရှိလျှင် | ပိတ်ထားပါ၊ disarmed အချိန်လည်းကြည့်ရန် |
 
-Repo ရှိ QGC Daily `v5.1.5` AppImage တွင် `Video backend` ရွေးချယ်မှု မပါပါ။
-ဒီ build အတွက် GStreamer ကိုပဲသုံးပြီး `Force CPU video path` ကို ON၊
-`Force video decoder priority` ကို Software ထားနိုင်သည်။
-အရင် sender ၏ x264 automatic sliced threading ဖြင့် အစိမ်းရောင်အတန်းများ
-ဖြစ်ခြင်းကို သီးခြား QGC window တွင် ပြန်ဖော်ထုတ်နိုင်ခဲ့သည်။ Sender တွင်
-`threads=1`, `sliced-threads=false`, `aud=true` သုံးထားပြီး ထိုပြဿနာကို ရှောင်ထားသည်။
-Encoder ပြောင်းပြီးနောက် simulation/sender ကို restart လုပ်ရမည်။
+UDP port၊ RTSP URL နှင့် arbitrary GStreamer command ထည့်စရာ မလိုပါ။
+Fly View တွင် virtual camera ကို ကြည့်နိုင်သည်။ MAVLink telemetry နှင့် video device သီးခြားဖြစ်သည်။
+Android QGC က ဒီ Linux virtual device ကို မမြင်ပါ — **Linux host ပဲ** အဆင်ပြေသည်။
 
-Fly View တွင် video ကို ကြည့်နိုင်သည်။ MAVLink telemetry port နှင့် video port သီးခြားဖြစ်သည်။
-QGC setting ထဲတွင် arbitrary GStreamer command ထည့်ရန်မလိုပါ။
-
-## $\color{red}{\text{၄။ Python/OpenCV receiver မရှိတော့ပါ}}$
+## $\color{red}{\text{၅။ Python/OpenCV receiver မရှိတော့ပါ}}$
 
 UDP `5601` နှင့် `tools/capture_upward_frames.py` ကို ဖယ်ရှားထားသည်။
-Sender က QGC `5600` ဆီသာ packet ပို့သည်။ Video ကို QGC Fly View မှာပဲ ကြည့်ပါ။
+`/dev/video9` ကိုလည်း **တစ် process ပဲ** ပိုင်နိုင်သည် — QGC က ဖွင့်ထားလျှင် အခြား process က
+ပြန်ဖွင့်လို့ မရပါ။ နောင်တွင် detection/tracking အတွက် decoded frame လိုအပ်လျှင်
+QGC ကို တိုက်ရိုက် develop လုပ်ပြီး `QVideoSink` ကနေ frame ယူပါ (Q8/Q10)။
+Sender ဘက်မှာ ဒုတိယ receiver port ပြန်ထည့်စရာ မလိုပါ။
 
-နောင်တွင် detection/tracking အတွက် decoded frame လိုအပ်လျှင် နည်းလမ်းနှစ်ခုရှိသည်—
-QGC ကို တိုက်ရိုက် develop လုပ်ပြီး frame ထုတ်ယူခြင်း၊ သို့မဟုတ် sender တွင် လက်ခံသူ port တစ်ခု
-ပြန်ထည့်ခြင်း။ ဒီလို ပြန်ထည့်မှသာ QGC အပြင် အခြားလက်ခံသူ ရနိုင်မည်။
+## $\color{red}{\text{၆။ စစ်ဆေးထားမှုနှင့် ကန့်သတ်ချက်}}$
 
-## $\color{red}{\text{၅။ စစ်ဆေးထားမှုနှင့် ကန့်သတ်ချက်}}$
+2026-12-14 တွင် `unit test 93/93` အောင်မြင်ပြီး `--video` CLI က
+`--video-device`, `--video-width`, `--video-height`, `--video-fps` ကို လက်ခံကြောင်း စစ်ထားသည်။
+ဒီ implementation မှာ x264 မပါလို့ အရင် sliced-threading အစိမ်းရောင်အတန်းပြဿနာ
+သက်ဆိုင်တော့ပါ။ Camera direction သည် body-up ဖြစ်ပြီး drone လှည့်ရာနောက် လိုက်ကြောင်း
+unit test ပါသည်။
 
-2026-12-14 တွင် EGL rendering ဖြင့် ရွေ့လျားနေသော overhead test object ကို H.264 encode
-လုပ်ပြီး QGC display path စစ်ဆေးထားသည်။ အရင် Python receiver နှစ်ခုသုံး decode/save
-စမ်းသပ်ချက်သည် လက်ရှိ QGC-only ပုံစံနှင့် မသက်ဆိုင်တော့ပါ။ Camera direction သည် body-up
-ဖြစ်ပြီး drone လှည့်ရာနောက် လိုက်ကြောင်း unit test ပါသည်။ QGC Daily `v5.1.5` ကို သီးခြား
-virtual display တွင် run ကာ မူလ encoder ၏ အစိမ်းရောင်အတန်းပြဿနာနှင့် ပြင်ပြီး encoder ၏
-ကောင်းမွန်သော video ပြသမှုကို နှိုင်းယှဉ်စမ်းသပ်ထားသည်။
-
-ဒီ implementation သည် RTP/H.264 ဖြစ်သည်။ H.265 နှင့် RTSP sender/server ကို မထည့်ထားပါ။
-QGC က ထို source types များကိုလည်း ပံ့ပိုးသော်လည်း encoder/pipeline သီးခြားလိုသည်။
 Upward camera မြင်ကွင်းထဲတွင် object မရှိလျှင် background သာ မြင်ရမည်။
 `day_sky` procedural gradient skybox ထည့်ထားသဖြင့် အမည်းနောက်ခံအစား အပြာရောင်
 ကောင်းကင်မြင်ရမည်။ XML ပြောင်းပြီးလျှင် simulation ကို restart လုပ်ရမည်။
@@ -114,11 +119,9 @@ Upward camera မြင်ကွင်းထဲတွင် object မရှိ�
 အသုံးပြုသော ရိုးရှင်းသည့် visual geometry ဖြစ်ပြီး collision နှင့် drone mass မထည့်ပါ။
 Drone ရပ်ပြီး attitude တည်ငြိမ်နေလျှင် frame တွေ ဆင်တူနေခြင်းသည် ပုံမှန်ဖြစ်သည်။
 Cloud region အပြင်သို့ ထွက်လျှင် သို့မဟုတ် cloud layer အထက်သို့ တက်လျှင်
-upward view တွင် တိမ်နည်းလာနိုင်သည်။
-အစိမ်းရောင် frame/အတန်းများသည် skybox မရှိခြင်းကြောင့် မဟုတ်ပါ။
-QGC display path ကို သီးခြားစစ်ရမည်။
+upward view တွင် တိမ်နည်းလာနိုင်သည်။ အစိမ်းရောင် frame/အတန်းများသည် skybox မရှိခြင်းကြောင့် မဟုတ်ပါ။
 Default scene ထဲတွင် test target ကို အမြဲတမ်းမထည့်ထားပါ။
 
-ရင်းမြစ်များ: [QGC video settings](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/settings_view/video.html),
-[QGC GStreamer examples](https://github.com/mavlink/qgroundcontrol/blob/master/src/VideoManager/GStreamer/README.md),
-[multiudpsink](https://gstreamer.freedesktop.org/documentation/udp/multiudpsink.html)။
+ရင်းမြစ်များ: [v4l2loopback](https://github.com/umlaeute/v4l2loopback),
+[GStreamer v4l2sink](https://gstreamer.freedesktop.org/documentation/video4linux2/v4l2sink.html),
+[QGC video settings](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/settings_view/video.html)။

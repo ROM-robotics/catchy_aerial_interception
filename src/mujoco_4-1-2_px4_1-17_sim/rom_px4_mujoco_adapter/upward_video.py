@@ -1,4 +1,4 @@
-"""Render body-mounted camera snapshots off the physics thread and send RTP/H.264."""
+"""Render body-mounted camera snapshots off the physics thread to a V4L2 loopback device."""
 
 from __future__ import annotations
 
@@ -14,18 +14,17 @@ import numpy as np
 
 
 class UpwardVideo:
-    def __init__(self, model, *, camera="upward", host="127.0.0.1",
-                 port=5600, width=640, height=480, fps=30, bitrate=2000):
-        if any(type(v) is not int or v <= 0 for v in (width, height, fps, bitrate)):
-            raise ValueError("video dimensions, fps and bitrate must be positive integers")
+    def __init__(self, model, *, camera="upward", device="/dev/video9",
+                 width=640, height=480, fps=30):
+        if any(type(v) is not int or v <= 0 for v in (width, height, fps)):
+            raise ValueError("video dimensions and fps must be positive integers")
         if width % 4 or height % 2:
             raise ValueError("video width must be divisible by 4 and height by 2")
         if width > model.vis.global_.offwidth or height > model.vis.global_.offheight:
             raise ValueError("video dimensions exceed the model offscreen framebuffer")
-        if type(port) is not int or not 1 <= port <= 65535:
-            raise ValueError("video port must be in 1..65535")
-        if not host or any(c in host for c in ",: \n\r"):
-            raise ValueError("video host must be an IPv4 address or hostname")
+        if (type(device) is not str or not device.startswith("/dev/video")
+                or not device[len("/dev/video"):].isdigit()):
+            raise ValueError("video device must be /dev/video followed by digits")
         if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, camera) < 0:
             raise ValueError(f"model has no camera named {camera!r}")
         executable = shutil.which("gst-launch-1.0")
@@ -35,6 +34,7 @@ class UpwardVideo:
         # from those writes as well as from the live physics MjData.
         self.model, self.camera = copy.copy(model), camera
         self.width, self.height, self.fps = width, height, fps
+        self.device = device
         self.state_spec = mujoco.mjtState.mjSTATE_INTEGRATION
         self.pending = queue.Queue(maxsize=1)
         self.stopping = threading.Event()
@@ -46,15 +46,9 @@ class UpwardVideo:
         self.command = [
             executable, "-q", "fdsrc", "fd=0", "!", "rawvideoparse",
             "format=rgb", f"width={width}", f"height={height}", f"framerate={fps}/1",
-            "!", "videoconvert", "!", "video/x-raw,format=I420", "!", "x264enc",
-            "tune=zerolatency", "speed-preset=ultrafast", f"bitrate={bitrate}",
-            # QGC Daily v5.1.5 renders green bands with x264's automatic sliced
-            # threading. One encoding thread keeps each picture in one slice.
-            "threads=1", "sliced-threads=false", "aud=true",
-            f"key-int-max={fps}", "bframes=0", "!", "h264parse", "!", "rtph264pay",
-            "pt=96", "config-interval=-1", "mtu=1200", "!", "multiudpsink",
-            f"clients={host}:{port}",
-            "sync=false", "async=false",
+            "!", "videoconvert", "!",
+            f"video/x-raw,format=YUY2,width={width},height={height},framerate={fps}/1",
+            "!", "v4l2sink", f"device={device}", "sync=false", "async=false",
         ]
         self.worker = threading.Thread(target=self._run, name="upward-video", daemon=True)
         self.worker.start()
@@ -93,7 +87,7 @@ class UpwardVideo:
                     state = self.pending.get(timeout=0.1)
                 except queue.Empty:
                     if self.process.poll() is not None:
-                        raise RuntimeError("GStreamer exited; check its stderr for missing plugins")
+                        raise RuntimeError(f"GStreamer exited; check {self.device} and the v4l2sink plugin")
                     continue
                 mujoco.mj_setState(self.model, data, state, self.state_spec)
                 mujoco.mj_forward(self.model, data)
