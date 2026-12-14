@@ -1,0 +1,95 @@
+{
+  "feature": "MuJoCo flight viewer with clickable Follow Camera toggle",
+  "unit_tests": {
+    "passed": 89,
+    "failed": 0
+  },
+  "gui": {
+    "setup": "Actual FollowViewer on Xvfb, with a kinematic drone translating and yawing. Mouse and keyboard events injected using xdotool.",
+    "mouse_click_enabled_follow": true,
+    "moving_drone_camera_samples": [
+      {
+        "drone": [
+          4.2279999999999776,
+          1.0569999999999944,
+          3.0
+        ],
+        "rendered_target": [
+          3.884000000000003,
+          0.9710000000000008,
+          3.0
+        ],
+        "camera": [
+          -1.1262097358703613,
+          -2.330181360244751,
+          6.0
+        ],
+        "pose_error_m": 6.246680207501105e-08
+      },
+      {
+        "drone": [
+          5.251999999999865,
+          1.3129999999999662,
+          3.0
+        ],
+        "rendered_target": [
+          5.195999999999871,
+          1.2989999999999677,
+          3.0
+        ],
+        "camera": [
+          0.9279877543449402,
+          -2.918116569519043,
+          6.0
+        ],
+        "pose_error_m": 1.0445106184701166e-07
+      }
+    ],
+    "mouse_click_disabled_follow": true,
+    "follow_off_camera_jump_m": 0.033999923574229596,
+    "free_mouse_rotation_works": true,
+    "free_mouse_zoom_works": true,
+    "keyboard_enabled_follow": true,
+    "hidden_window_simulation_advanced_s": 0.8499999999999068,
+    "passed": true
+  },
+  "flight_regression": {
+    "scope": "Real PX4 and QGC with the new viewer, confirming transport, takeoff, Hold/Position/Hold, landing/disarm and minimized-window continuity. The desktop screenshot remained Follow OFF after an automated click; follow tracking itself is verified separately in the GUI test above.",
+    "passed": true,
+    "seconds": 180,
+    "trial_exit_code": 0,
+    "runtime_log": "/tmp/mujoco_px4_GeVHPl/log/2026-12-14/02_11_05.ulg",
+    "ready_wall_s": 46.268117800000255,
+    "max_height_m": 2.499103546142578,
+    "position_mode_while_armed": true,
+    "landed_and_disarmed": true,
+    "minimized_windows": [
+      {
+        "id": "0x1a0000b",
+        "is_unmapped": false,
+        "wm_hidden": true
+      },
+      {
+        "id": "0x1c00027",
+        "is_unmapped": false,
+        "wm_hidden": true
+      }
+    ],
+    "manual_transitions": [
+      {
+        "sim": 0.0,
+        "valid": false
+      },
+      {
+        "sim": 38.316,
+        "valid": true
+      }
+    ],
+    "failsafe_messages": []
+  },
+  "checks": [
+    "Python syntax",
+    "launcher bash syntax",
+    "git diff --check"
+  ]
+}

@@ -412,7 +412,8 @@ def main() -> None:
     parser.add_argument("--seconds", type=float, default=20.0)
     parser.add_argument("--model", type=Path, help="MuJoCo XML path; overrides config model_path")
     parser.add_argument("--config", type=Path, help="portable drone adapter JSON")
-    parser.add_argument("--viewer", action="store_true")
+    parser.add_argument("--viewer", action="store_true",
+                        help="open the flight viewer with a Follow Camera button (F)")
     parser.add_argument("--system-id", type=int, default=1, help="PX4 MAV_SYS_ID to accept actuator commands from")
     parser.add_argument("--imu-hz", type=float, default=250.0)
     parser.add_argument("--gps-hz", type=float, default=10.0)
@@ -442,17 +443,11 @@ def main() -> None:
     )
     try:
         if args.viewer:
-            from mujoco import viewer as mj_viewer
-            with mj_viewer.launch_passive(model, data) as viewer:
-                next_render = 0.0
-                while viewer.is_running():
-                    with viewer.lock():
-                        applied = transport.step_once(real_time_sync=not args.no_real_time)
-                        transport.adapter.update_visuals(applied, transport.last_actuator_armed and not transport.actuator_timed_out)
-                        mujoco.mj_forward(model, data)
-                    if time.monotonic() >= next_render:
-                        viewer.sync()
-                        next_render = time.monotonic() + 1 / 60
+            try:
+                from .follow_viewer import FollowViewer
+            except ImportError:
+                from follow_viewer import FollowViewer
+            FollowViewer(transport).run(real_time_sync=not args.no_real_time)
         else:
             transport.run(seconds=args.seconds, real_time_sync=not args.no_real_time)
     finally:

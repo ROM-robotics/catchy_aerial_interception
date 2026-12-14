@@ -1,0 +1,91 @@
+instance #0:
+        GCS heartbeat valid
+        mavlink chan: #0
+        type:           GENERIC LINK OR RADIO
+        flow control: OFF
+        rates:
+          tx: 17260.0 B/s
+          txerr: 0.0 B/s
+          tx rate mult: 1.000
+          tx rate max: 4000000 B/s
+          rx: 662.4 B/s
+          rx loss: 0.0%
+        Received Messages:
+          sysid:255, compid:190, Total: 2729 (lost: 0)
+            msgid:    4, Rate:  0.1 Hz, last 8.74s ago
+            msgid:   69, Rate: 27.1 Hz, last 0.02s ago
+            msgid:    0, Rate:  1.1 Hz, last 0.55s ago
+        FTP enabled: YES, TX enabled: YES
+        mode: Normal
+        Forwarding: On
+        MAVLink version: 2
+        transport protocol: UDP (18570, remote port: 14550)
+        Broadcast enabled: NO
+        partner IP: 127.0.0.1
+        ping statistics:
+          last: 0.00 ms
+          mean: 0.00 ms
+          max: 0.00 ms
+          min: 0.00 ms
+          dropped packets: 0
+
+instance #1:
+        mavlink chan: #1
+        type:           GENERIC LINK OR RADIO
+        flow control: OFF
+        rates:
+          tx: 26014.9 B/s
+          txerr: 0.0 B/s
+          tx rate mult: 1.000
+          tx rate max: 4000000 B/s
+          rx: 0.0 B/s
+          rx loss: 0.0%
+        Received Messages:
+          sysid:245, compid:191, Total: 1 (lost: 0)
+        FTP enabled: YES, TX enabled: YES
+        mode: Onboard
+        Forwarding: On
+        MAVLink version: 2
+        transport protocol: UDP (14580, remote port: 14540)
+        Broadcast enabled: NO
+        partner IP: 127.0.0.1
+
+instance #2:
+        mavlink chan: #2
+        type:           GENERIC LINK OR RADIO
+        flow control: OFF
+        rates:
+          tx: 3929.3 B/s
+          txerr: 0.0 B/s
+          tx rate mult: 0.139
+          tx rate max: 4000 B/s
+          rx: 0.0 B/s
+          rx loss: 0.0%
+        Received Messages:
+          sysid:246, compid:192, Total: 7 (lost: 0)
+        FTP enabled: YES, TX enabled: YES
+        mode: Onboard
+        Forwarding: On
+        MAVLink version: 2
+        transport protocol: UDP (14280, remote port: 14030)
+        Broadcast enabled: NO
+        partner IP: 127.0.0.1
+
+instance #3:
+        mavlink chan: #3
+        type:           GENERIC LINK OR RADIO
+        flow control: OFF
+        rates:
+          tx: 1333.7 B/s
+          txerr: 0.0 B/s
+          tx rate mult: 1.000
+          tx rate max: 400000 B/s
+          rx: 0.0 B/s
+          rx loss: 0.0%
+        FTP enabled: YES, TX enabled: YES
+        mode: Gimbal
+        Forwarding: On
+        MAVLink version: 2
+        transport protocol: UDP (13030, remote port: 13280)
+        Broadcast enabled: NO
+

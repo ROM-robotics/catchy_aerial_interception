@@ -128,6 +128,34 @@ bash "$SIM_DIR/rom_px4_mujoco_adapter/run_px4_sitl.sh" --viewer
 deactivate
 ```
 
+### $\color{cyan}{\text{Follow camera အသုံးပြုခြင်း}}$
+
+`--viewer` နှင့် `test_trials` တွင် မူလ side panels မပါသော flight viewer ကို
+သုံးသည်။ ဘယ်ဘက်အပေါ်ရှိ **Follow Camera: OFF** ခလုတ်ကို နှိပ်လျှင် **ON** ဖြစ်ပြီး
+လက်ရှိ drone အနောက် `6 m`၊ အပေါ် `3 m` မှ လိုက်ကြည့်သည်။ Drone ၏ heading
+အတိုင်း camera လှည့်ပြီး roll/pitch လှုပ်ရှားမှုကို မလိုက်စောင်းစေဘဲ horizon ကို
+တည်ငြိမ်အောင် ထားသည်။
+
+| Control | လုပ်ဆောင်ချက် |
+|---|---|
+| Follow Camera ခလုတ် / `F` | Follow ဖွင့်/ပိတ်၊ စစချင်း OFF |
+| Mouse wheel | Zoom၊ Follow ON တွင် နောက်ဘက်နှင့် အပေါ်ဘက် အကွာအဝေးကို အချိုးတူ ပြောင်းသည် |
+| Left drag | Follow OFF တွင် camera လှည့်ကြည့်သည် |
+| Right drag | Follow OFF တွင် camera ရွှေ့ကြည့်သည် |
+| `R` | Follow ပိတ်ပြီး မူလမြင်ကွင်း ပြန်ထားသည် |
+| `Esc` / window close | Viewer နှင့် simulation ကို ရပ်သည် |
+
+Follow ပိတ်လိုက်လျှင် လက်ရှိ camera နေရာမှ mouse ဖြင့် ဆက်ကြည့်နိုင်သည်။
+Physics နှင့် MAVLink stepping သည် drawing loop မှ သီးခြား thread တွင် အလုပ်လုပ်၍
+window ကို minimize လုပ်ထားစဉ်လည်း simulation ဆက်လည်သည်။
+
+Unit tests `89` ခုနှင့် virtual-display GUI controls/tracking စမ်းသပ်မှု အောင်ထားသည်။
+Viewer အသစ်ဖြင့် သီးခြား PX4/QGC `180 s` flight/connection regression လည်း အောင်သည်။
+GUI tracking စမ်းသပ်မှုတွင် ရွေ့ပြီး yaw လှည့်သော kinematic drone ကို သုံးထားသည်။
+[စမ်းသပ်သက်သေနှင့် scope](../src/mujoco_4-1-2_px4_1-17_sim/validation/2026-12-14/follow-camera-validation.json)
+နှင့် [Follow ON မြင်ကွင်း](../src/mujoco_4-1-2_px4_1-17_sim/validation/2026-12-14/follow-camera-on.png)
+ကို ကြည့်နိုင်သည်။
+
 Viewer ပိတ်ခြင်း သို့မဟုတ် `Ctrl+C` ဖြင့် ရပ်ပါ။ Viewer mode တွင် `--seconds` ဖြင့်
 အလိုအလျောက် မရပ်ပါ။ Launcher သည် သူစထားသော bridge နှင့် PX4 processes များကို ပိတ်ပေးသည်။
 Hexacopter အတွက် `--config "$SIM_DIR/configs/hexacopter.json"` ထည့်ပါ။
