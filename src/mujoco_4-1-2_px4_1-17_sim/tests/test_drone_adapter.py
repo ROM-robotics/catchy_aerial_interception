@@ -67,8 +67,8 @@ class DroneAdapterTests(unittest.TestCase):
     def test_px4_export_matches_model_axes_and_channel_mapping(self):
         adapter = self.load()
         parameters = adapter.px4_parameters()
-        self.assertAlmostEqual(parameters["CA_ROTOR0_PX"], 0.54)
-        self.assertAlmostEqual(parameters["CA_ROTOR0_PY"], 0.54)
+        self.assertAlmostEqual(parameters["CA_ROTOR0_PX"], 0.89)
+        self.assertAlmostEqual(parameters["CA_ROTOR0_PY"], 0.89)
         self.assertAlmostEqual(parameters["CA_ROTOR0_KM"], 0.05)
         self.assertAlmostEqual(parameters["CA_ROTOR2_KM"], -0.05)
         self.assertAlmostEqual(parameters["MPC_THR_HOVER"], float(adapter.model.body_subtreemass[adapter.body_id]) * 9.81 / 60)

@@ -45,7 +45,8 @@ class MuJoCoPX4ConversionTests(unittest.TestCase):
         for _ in range(1000):
             mujoco.mj_step(self.model, data)
 
-        self.assertAlmostEqual(float(data.qpos[qpos_address + 2]), 0.222, places=2)
+        # 1.5m x 1.5m x 0.7m frame: bottom caps at z=-0.35 with radius 0.022 => body rests at ~0.372.
+        self.assertAlmostEqual(float(data.qpos[qpos_address + 2]), 0.372, places=2)
         self.assertGreater(data.ncon, 0)
 
     def test_disarmed_output_is_zero(self):

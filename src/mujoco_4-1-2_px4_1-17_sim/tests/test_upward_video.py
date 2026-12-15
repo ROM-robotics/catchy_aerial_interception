@@ -26,7 +26,7 @@ class UpwardCameraTests(unittest.TestCase):
             camera_rotation = data.cam_xmat[camera].reshape(3, 3)
             np.testing.assert_allclose(-camera_rotation[:, 2], body_rotation[:, 2], atol=1e-7)
             np.testing.assert_allclose(data.cam_xpos[camera],
-                                       data.xpos[body] + body_rotation @ [0.5, 0, 0.285])
+                                       data.xpos[body] + body_rotation @ [0.85, 0, 0.435])
 
     def test_missing_camera_rejected_before_starting_encoder(self):
         model = mujoco.MjModel.from_xml_string('<mujoco/>')

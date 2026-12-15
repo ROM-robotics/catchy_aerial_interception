@@ -82,7 +82,7 @@ class RunnerDrone:
         self.hold_until = 0.0
         self.yaw_rad = 0.0
         self.captured = False
-        self.capture_offset_local = np.array([0.0, 0.0, -0.45], dtype=float)
+        self.capture_offset_local = np.array([0.0, 0.0, -0.65], dtype=float)
         self.reset()
 
     @staticmethod
@@ -151,10 +151,11 @@ class RunnerDrone:
             return False
         rel = catcher_rot.T @ (self.position - catcher_pos)
         # Simple pocket under the catcher frame (tunable). Runner center only.
+        # Frame: 1.5m x 1.5m x 0.7m (z in [-0.35, +0.35]).
         return (
-            abs(rel[0]) <= 0.35
-            and abs(rel[1]) <= 0.35
-            and -0.80 <= rel[2] <= -0.15
+            abs(rel[0]) <= 0.70
+            and abs(rel[1]) <= 0.70
+            and -1.00 <= rel[2] <= -0.30
         )
 
     def _attach_to_catcher(self) -> None:
