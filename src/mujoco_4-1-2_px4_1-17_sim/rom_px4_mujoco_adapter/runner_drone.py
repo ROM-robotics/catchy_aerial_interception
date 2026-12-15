@@ -1,7 +1,9 @@
 """Scripted runner target for MuJoCo (no PX4).
 
-Phase 2: runner is a dynamic free-joint body (contact-capable). Scripted control
-sets desired velocity toward waypoints; on capture it attaches under the catcher.
+Runner is a dynamic free-joint body (contact-capable). Scripted control sets
+desired velocity toward waypoints: --runner-square follows a rectangular loop,
+--runner-center climbs 5 m along the catcher centre axis and hovers. On capture
+it attaches under the catcher.
 """
 
 from __future__ import annotations
@@ -94,6 +96,27 @@ class RunnerDrone:
             RunnerWaypoint(6.0, 0.0, z),
             RunnerWaypoint(6.0, 4.0, z),
             RunnerWaypoint(2.0, 4.0, z),
+        ]
+
+    @staticmethod
+    def center_climb_waypoints(
+        catcher_pos: np.ndarray,
+        catcher_rot: np.ndarray,
+        climb_m: float = 5.0,
+    ) -> list[RunnerWaypoint]:
+        """Waypoints from the catcher centre straight up, then hover.
+
+        The final hold_s=inf keeps the runner at the top instead of looping
+        back to the first waypoint.
+        """
+        start = np.asarray(catcher_pos, dtype=float)
+        rot = np.asarray(catcher_rot, dtype=float).reshape(3, 3)
+        top = start + rot @ np.array([0.0, 0.0, float(climb_m)])
+        return [
+            RunnerWaypoint(float(start[0]), float(start[1]), float(start[2])),
+            RunnerWaypoint(
+                float(top[0]), float(top[1]), float(top[2]), hold_s=float("inf")
+            ),
         ]
 
     @property

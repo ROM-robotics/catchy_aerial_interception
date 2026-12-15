@@ -103,8 +103,10 @@
       <site name="rotor_rr" pos="-0.89 -0.89 0.07" size="0.02"/>
       <geom name="disc_rr" type="cylinder" pos="-0.89 -0.89 0.07" size="0.11 0.003" material="rotor_mat" contype="0" conaffinity="0"/>
 
-      <!-- Optional top mount/sensor pod -->
-      <geom name="top_pod" type="cylinder" pos="0 0 0.40" size="0.045 0.025" material="joint_mat" mass="0.1"/>
+      <!-- Optional top mount/sensor pod: visual-only so a runner entering from
+           above can pass through the open centre of the capture box. -->
+      <geom name="top_pod" type="cylinder" pos="0 0 0.40" size="0.045 0.025"
+            material="joint_mat" mass="0.1" contype="0" conaffinity="0"/>
       <!-- Camera looks along local -Z; a half-turn about X points it body-up.
            Optical centre sits above the existing pod. No extra physics mass. -->
       <!-- <camera name="upward" mode="fixed" pos="0 0 0.285"

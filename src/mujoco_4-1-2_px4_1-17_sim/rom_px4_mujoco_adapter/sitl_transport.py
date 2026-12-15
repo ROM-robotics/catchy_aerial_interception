@@ -420,8 +420,11 @@ def main() -> None:
     parser.add_argument("--seconds", type=float, default=20.0)
     parser.add_argument("--model", type=Path, help="MuJoCo XML path; overrides config model_path")
     parser.add_argument("--config", type=Path, help="portable drone adapter JSON")
-    parser.add_argument("--runner", action="store_true",
-                        help="spawn and move a scripted x500-style runner target (no PX4)")
+    runner_group = parser.add_mutually_exclusive_group()
+    runner_group.add_argument("--runner-square", action="store_true",
+                              help="scripted runner: rectangular waypoint loop (legacy --runner)")
+    runner_group.add_argument("--runner-center", action="store_true",
+                              help="scripted runner: climb 5 m along catcher centre axis and hover")
     parser.add_argument("--runner-speed", type=float, default=1.5,
                         help="runner scripted speed in m/s")
     parser.add_argument("--viewer", action="store_true",
@@ -461,13 +464,34 @@ def main() -> None:
         imu_hz=args.imu_hz, gps_hz=args.gps_hz, state_hz=args.state_hz,
     )
     try:
-        if args.runner:
+        if args.runner_square or args.runner_center:
             try:
                 from .runner_drone import RunnerDrone
             except ImportError:
                 from runner_drone import RunnerDrone
-            transport.runner = RunnerDrone(model, data, speed_mps=args.runner_speed)
-            print(f"Runner target active: {transport.runner.body_name} (scripted, no PX4)", flush=True)
+            if args.runner_center:
+                mujoco.mj_forward(model, data)
+                catcher_id = mujoco.mj_name2id(
+                    model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
+                )
+                if catcher_id < 0:
+                    raise SystemExit("model has no body named 'capture_drone'")
+                waypoints = RunnerDrone.center_climb_waypoints(
+                    data.xpos[catcher_id].copy(),
+                    data.xmat[catcher_id].reshape(3, 3).copy(),
+                )
+                transport.runner = RunnerDrone(
+                    model, data, waypoints=waypoints, speed_mps=args.runner_speed
+                )
+                pattern = "centre climb 5 m + hover"
+            else:
+                transport.runner = RunnerDrone(model, data, speed_mps=args.runner_speed)
+                pattern = "square waypoint loop"
+            print(
+                f"Runner target active: {transport.runner.body_name} "
+                f"({pattern}, scripted, no PX4)",
+                flush=True,
+            )
         if args.video:
             try:
                 from .upward_video import UpwardVideo
