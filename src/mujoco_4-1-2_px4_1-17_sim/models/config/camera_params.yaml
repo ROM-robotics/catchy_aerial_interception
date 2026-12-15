@@ -1,0 +1,9 @@
+mujoco_4-1-2_px4_1-17_sim:
+  caddx_fpv_ratel_2: &caddx_fpv_ratel_2
+    # Camera intrinsics (pixel focal length, PAL 720x576 digitized output)
+    focal_length: 210.58
+    image_width: 720
+    image_height: 576
+  # MuJoCo fake camera intentionally uses the same intrinsics as the real
+  # CADDXFPV Ratel 2 so the detector sees identical camera geometry.
+  mujoco_fake_cam: *caddx_fpv_ratel_2

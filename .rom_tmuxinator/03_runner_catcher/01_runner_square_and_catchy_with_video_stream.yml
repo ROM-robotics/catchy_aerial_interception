@@ -21,7 +21,8 @@ windows:
           export PX4_PARAM_RTL_RETURN_ALT="15" &&
           source src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/activate &&
           bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_sitl.sh
-          --viewer --video --runner-square
+          --viewer --video --video-width 720 --video-height 576 --video-fps 25
+          --runner-square
           --model src/mujoco_4-1-2_px4_1-17_sim/models/catchy_with_x500_runner.xml
           --config src/mujoco_4-1-2_px4_1-17_sim/configs/catchy.json;
           deactivate
