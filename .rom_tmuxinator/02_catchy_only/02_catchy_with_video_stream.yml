@@ -5,6 +5,9 @@ name: catchy_adapter
 root: ~/Desktop/Git/catchy_aerial_interception
 startup_window: CatchyDrone
 windows:
+  - ModProbe:
+      panes:
+        - sudo modprobe v4l2loopback video_nr=9 card_label="MuJoCo Fake Cam" exclusive_caps=1
   - CatchyDrone:
       panes:
         - >-

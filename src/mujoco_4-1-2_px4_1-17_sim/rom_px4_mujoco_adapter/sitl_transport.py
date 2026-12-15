@@ -97,6 +97,7 @@ class SITLTransport:
         self.next_sensor_time = self.next_gps_time = self.next_state_time = float(data.time)
         self.connection_string = connection_string
         self.video = None
+        self.runner = None
         self.origin_latitude_deg = origin_latitude_deg
         self.origin_longitude_deg = origin_longitude_deg
         self.origin_altitude_m = origin_altitude_m
@@ -379,6 +380,8 @@ class SITLTransport:
             self.next_sensor_time = self._advance_deadline(self.next_sensor_time, float(self.data.time), self.sensor_interval)
 
         applied = self.apply_latest_actuator_payload()
+        if self.runner is not None:
+            self.runner.step(float(self.model.opt.timestep))
         mujoco.mj_step(self.model, self.data)
         if self.video is not None:
             self.video.submit(self.data)
@@ -417,6 +420,10 @@ def main() -> None:
     parser.add_argument("--seconds", type=float, default=20.0)
     parser.add_argument("--model", type=Path, help="MuJoCo XML path; overrides config model_path")
     parser.add_argument("--config", type=Path, help="portable drone adapter JSON")
+    parser.add_argument("--runner", action="store_true",
+                        help="spawn and move a scripted x500-style runner target (no PX4)")
+    parser.add_argument("--runner-speed", type=float, default=1.5,
+                        help="runner scripted speed in m/s")
     parser.add_argument("--viewer", action="store_true",
                         help="open the flight viewer with a Follow Camera button (F)")
     parser.add_argument("--system-id", type=int, default=1, help="PX4 MAV_SYS_ID to accept actuator commands from")
@@ -454,6 +461,13 @@ def main() -> None:
         imu_hz=args.imu_hz, gps_hz=args.gps_hz, state_hz=args.state_hz,
     )
     try:
+        if args.runner:
+            try:
+                from .runner_drone import RunnerDrone
+            except ImportError:
+                from runner_drone import RunnerDrone
+            transport.runner = RunnerDrone(model, data, speed_mps=args.runner_speed)
+            print(f"Runner target active: {transport.runner.body_name} (scripted, no PX4)", flush=True)
         if args.video:
             try:
                 from .upward_video import UpwardVideo
