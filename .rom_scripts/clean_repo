@@ -5,3 +5,5 @@ shopt -s nullglob
 
 #./scripts/qgc_remove
 rm -rf output_*
+
+rm -rf *_csvs

@@ -7,6 +7,9 @@ import pandas as pd
 from pyulog import ULog
 
 
+DEFAULT_ULG_SOURCE = Path.home() / "Desktop" / "PX4-Autopilot"
+
+
 class ExitCode(IntEnum):
     COMPLETE = 0
     CONVERSION_ERROR = 1
@@ -37,7 +40,21 @@ def convert_ulg_to_csv(source_patterns, destination_path=".") -> ExitCode:
         if not directory.is_dir():
             print(f"Source path is not a directory: {directory}")
             continue
-        ulg_files.extend(sorted(path for path in directory.glob("*.ulg") if path.is_file()))
+        found = [path for path in directory.rglob("*.ulg") if path.is_file()]
+        if not found:
+            found = [path for path in directory.glob("*.ulg") if path.is_file()]
+        ulg_files.extend(sorted(found))
+
+    # Keep deterministic order and avoid duplicates when overlapping sources are given.
+    seen = set()
+    unique_ulg_files = []
+    for path in ulg_files:
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        unique_ulg_files.append(path)
+    ulg_files = unique_ulg_files
 
     if not ulg_files:
         print("No .ulg files found in the selected source.")
@@ -86,13 +103,19 @@ def parse_args():
     parser.add_argument(
         "paths",
         nargs="*",
-        help="Optional positional paths: [source] [destination] (defaults to '.' for both)",
+        help=(
+            "Optional positional paths: [source] [destination]. "
+            f"Defaults to source '{DEFAULT_ULG_SOURCE}' and destination '.'"
+        ),
     )
     parser.add_argument(
         "-s", "--source",
         dest="source_opt",
         nargs="+",
-        help="Source directory or glob pattern (e.g. 'logs/*/')",
+        help=(
+            "Source directory or glob pattern (e.g. 'logs/*/'). "
+            f"Default: '{DEFAULT_ULG_SOURCE}'"
+        ),
     )
     parser.add_argument(
         "-d", "--destination",
@@ -101,11 +124,12 @@ def parse_args():
     )
     args = parser.parse_args()
 
+    default_source = str(DEFAULT_ULG_SOURCE)
     if args.source_opt:
         sources = args.source_opt
         destination = args.dest_opt or (args.paths[0] if args.paths else ".")
     elif len(args.paths) == 0:
-        sources = ["."]
+        sources = [default_source]
         destination = "."
     elif len(args.paths) == 1:
         sources = [args.paths[0]]
