@@ -12,11 +12,11 @@ import numpy as np
 
 try:
     from .adapter_config import DroneAdapterConfig
-    from .frame_conversion import ENU_TO_NED, altitude_to_pressure, local_ned_to_geodetic, rotation_matrix_to_quaternion, seconds_to_usec, quaternion_multiply
+    from .frame_conversion import ENU_TO_NED, altitude_to_pressure, local_ned_to_geodetic, quaternion_to_rotation_matrix, rotation_matrix_to_quaternion, seconds_to_usec, quaternion_multiply
     from .mujoco_px4_conversion import PX4HILSensorPayload, PX4HILActuatorPayload
 except ImportError:
     from adapter_config import DroneAdapterConfig
-    from frame_conversion import ENU_TO_NED, altitude_to_pressure, local_ned_to_geodetic, rotation_matrix_to_quaternion, seconds_to_usec, quaternion_multiply
+    from frame_conversion import ENU_TO_NED, altitude_to_pressure, local_ned_to_geodetic, quaternion_to_rotation_matrix, rotation_matrix_to_quaternion, seconds_to_usec, quaternion_multiply
     from mujoco_px4_conversion import PX4HILSensorPayload, PX4HILActuatorPayload
 
 
@@ -199,17 +199,83 @@ class MuJoCoPX4Adapter:
             spin = [math.cos(angle / 2), *(math.sin(angle / 2) * axis)]
             self.model.geom_quat[gid] = quaternion_multiply(spin, self.visual_base[rotor.visual_geom])
 
+    def _px4_roll_pitch_rate_scaling(self):
+        """Return PX4 rate-controller K scales matching body inertia/authority.
+
+        PX4 normalises the mixer columns, so the physical torque produced per
+        unit normalized torque setpoint depends on arm geometry, thrust and
+        body inertia. The stock multicopter rate gains are tuned for a much
+        smaller airframe; on a high-authority, low-inertia frame they create a
+        high-frequency limit cycle at the 250 Hz gyro/actuator rate.
+        """
+        geometry = self.geometry
+        effectiveness = np.zeros((6, len(geometry)))
+        for index, rotor in enumerate(geometry):
+            thrust = rotor["max_thrust_n"]
+            force = np.array([0.0, 0.0, -thrust])
+            torque = np.cross(rotor["position_frd_m"], force)
+            torque[2] += rotor["moment_ratio_m"] * thrust
+            effectiveness[:3, index] = torque
+            effectiveness[5, index] = thrust
+        mix = np.linalg.pinv(effectiveness)
+        roll_count = int(np.sum(np.abs(mix[:, 0]) > 1e-3))
+        pitch_count = int(np.sum(np.abs(mix[:, 1]) > 1e-3))
+        roll_scale = np.sqrt(np.sum(mix[:, 0] ** 2) / (roll_count / 2)) if roll_count else 1.0
+        pitch_scale = np.sqrt(np.sum(mix[:, 1] ** 2) / (pitch_count / 2)) if pitch_count else 1.0
+        roll_pitch_scale = max(roll_scale, pitch_scale)
+        yaw_scale = float(np.max(mix[:, 2]))
+        thrust_count = int(np.sum(np.abs(mix[:, 5]) > 1e-9))
+        thrust_scale = float(np.sum(np.abs(mix[:, 5])) / thrust_count) if thrust_count else 1.0
+        normalized = mix.copy()
+        normalized[:, 0] /= roll_pitch_scale
+        normalized[:, 1] /= roll_pitch_scale
+        if abs(yaw_scale) > 1e-9:
+            normalized[:, 2] /= yaw_scale
+        normalized[:, 5] /= thrust_scale
+        authority = (effectiveness[:3, :] @ normalized[:, :3]).diagonal()
+
+        principal = np.asarray(self.model.body_inertia[self.body_id], dtype=np.float64)
+        rotation = quaternion_to_rotation_matrix(self.model.body_iquat[self.body_id])
+        inertia = rotation @ np.diag(principal) @ rotation.T
+        # Match a 12 rad/s rate-loop bandwidth using PX4's default rate P/D
+        # values (P=0.15, D=0.003); this keeps the outer attitude loop near
+        # critical damping at a 250 Hz control update.
+        target_bandwidth = 12.0
+        default_p, default_d = 0.15, 0.003
+        scales = {}
+        for axis, name in ((0, "MC_ROLLRATE_K"), (1, "MC_PITCHRATE_K")):
+            acceleration_per_torque = abs(float(authority[axis])) / max(float(inertia[axis, axis]), 1e-9)
+            denominator = default_p - target_bandwidth * default_d
+            scale = target_bandwidth / (acceleration_per_torque * denominator)
+            scales[name] = float(np.clip(scale, 0.01, 5.0))
+        return scales
+
     def px4_parameters(self):
         parameters = dict(CA_AIRFRAME=0, CA_ROTOR_COUNT=len(self.geometry), SIM_GZ_EN=0, SENS_IMU_MODE=1, SENS_MAG_MODE=1, EKF2_MULTI_IMU=0, EKF2_MULTI_MAG=0)
+        parameters.update(self._px4_roll_pitch_rate_scaling())
         parameters["MAV_TYPE"] = {4: 2, 6: 13, 8: 14, 10: 35, 12: 29}.get(len(self.geometry), 2)
         weight = float(self.model.body_subtreemass[self.body_id]) * np.linalg.norm(self.model.opt.gravity)
         parameters["MPC_THR_HOVER"] = float(np.clip(weight / sum(r["max_thrust_n"] for r in self.geometry), 0.1, 0.9))
+        max_thrust_n = max(r["max_thrust_n"] for r in self.geometry)
+        # PX4's control allocator treats any effectiveness axis whose raw
+        # matrix entries are all <= 0.05 as having no authority and zeroes
+        # that row. Export CT in physical thrust units (bounded by the PX4
+        # parameter maximum) instead of normalising it to 1.0, otherwise a
+        # rotor with KM=0.05 produces a yaw row of exactly ±0.05 and yaw
+        # commands are silently ignored.
+        max_yaw_coefficient = max(
+            rotor["max_thrust_n"] / max_thrust_n * abs(rotor["moment_ratio_m"])
+            for rotor in self.geometry
+        )
+        ct_scale = min(100.0, max(max_thrust_n, 0.050001 / max_yaw_coefficient))
+        if ct_scale * max_yaw_coefficient <= 0.05:
+            raise ValueError("rotor yaw effectiveness would be discarded by PX4 control allocation")
         for channel in range(16):
             parameters[f"PWM_MAIN_FUNC{channel + 1}"] = 0
         for index, rotor in enumerate(self.geometry):
             for axis, value in zip("XYZ", rotor["position_frd_m"]):
                 parameters[f"CA_ROTOR{index}_P{axis}"] = value
-            parameters[f"CA_ROTOR{index}_CT"] = rotor["max_thrust_n"] / max(r["max_thrust_n"] for r in self.geometry)
+            parameters[f"CA_ROTOR{index}_CT"] = rotor["max_thrust_n"] / max_thrust_n * ct_scale
             parameters[f"CA_ROTOR{index}_KM"] = rotor["moment_ratio_m"]
             parameters[f"PWM_MAIN_FUNC{rotor['channel'] + 1}"] = 101 + index
         return parameters

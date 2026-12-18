@@ -2,8 +2,9 @@
 
 Runner is a dynamic free-joint body (contact-capable). Scripted control sets
 desired velocity toward waypoints: --runner-square follows a rectangular loop,
---runner-center climbs 5 m along the catcher centre axis and hovers. On capture
-it attaches under the catcher.
+--runner-center hovers above the catcher centre at 20 ft (6.096 m) altitude,
+and --runner-center-100 hovers 100 m away from the catcher centre at 20 ft
+altitude. On capture it attaches under the catcher.
 """
 
 from __future__ import annotations
@@ -102,22 +103,39 @@ class RunnerDrone:
     def center_climb_waypoints(
         catcher_pos: np.ndarray,
         catcher_rot: np.ndarray,
-        climb_m: float = 5.0,
+        distance_m: float = 0.0,
+        altitude_m: float = 6.096,
     ) -> list[RunnerWaypoint]:
-        """Waypoints from the catcher centre straight up, then hover.
+        """Hover at altitude_m and horizontal distance_m from the catcher centre.
 
-        The final hold_s=inf keeps the runner at the top instead of looping
-        back to the first waypoint.
+        Default is directly above the catcher centre at 20 ft (6.096 m);
+        pass distance_m=100.0 for --runner-center-100. The runner is placed
+        directly at the point and held there (hold_s=inf). A duplicated
+        waypoint preserves the two-waypoint contract required by RunnerDrone.
         """
         start = np.asarray(catcher_pos, dtype=float)
         rot = np.asarray(catcher_rot, dtype=float).reshape(3, 3)
-        top = start + rot @ np.array([0.0, 0.0, float(climb_m)])
-        return [
-            RunnerWaypoint(float(start[0]), float(start[1]), float(start[2])),
-            RunnerWaypoint(
-                float(top[0]), float(top[1]), float(top[2]), hold_s=float("inf")
-            ),
-        ]
+        forward = rot @ np.array([1.0, 0.0, 0.0])
+        forward[2] = 0.0
+        norm = float(np.linalg.norm(forward))
+        if norm < 1e-9:
+            forward = np.array([1.0, 0.0, 0.0])
+        else:
+            forward /= norm
+        target = np.array(
+            [
+                start[0] + forward[0] * float(distance_m),
+                start[1] + forward[1] * float(distance_m),
+                float(altitude_m),
+            ]
+        )
+        waypoint = RunnerWaypoint(
+            float(target[0]),
+            float(target[1]),
+            float(target[2]),
+            hold_s=float("inf"),
+        )
+        return [waypoint, RunnerWaypoint(waypoint.x, waypoint.y, waypoint.z, hold_s=float("inf"))]
 
     @property
     def position(self) -> np.ndarray:
@@ -192,6 +210,14 @@ class RunnerDrone:
     def step(self, dt: float) -> None:
         if dt <= 0:
             return
+
+        if self.is_free:
+            # The scripted controller commands velocity directly, so cancel
+            # gravity to keep hover/waypoint holds at the requested altitude.
+            self.data.xfrc_applied[self.body_id, :3] = (
+                -self.model.opt.gravity * float(self.model.body_mass[self.body_id])
+            )
+            self.data.xfrc_applied[self.body_id, 3:] = 0.0
 
         if self.captured:
             # Stay attached under catcher after capture.

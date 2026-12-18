@@ -1,0 +1,39 @@
+# Start: tmuxinator start -p .rom_tmuxinator/03_runner_catcher/01_runner_and_catchy_with_video_stream.yml
+# Stop: tmux kill-session -t catchy_adapter
+# QGC Video Source: MuJoCo Fake Cam (USB camera), /dev/video9
+name: catchy_adapter
+root: ~/Desktop/Git/catchy_aerial_interception
+startup_window: CatchyDrone
+windows:
+  - ModProbe:
+      panes:
+        - sudo modprobe v4l2loopback video_nr=9 card_label="MuJoCo Fake Cam" exclusive_caps=1
+  - CatchyDrone:
+      panes:
+        - >-
+          export PYTHONPATH="" &&
+          export PX4_HOME_LAT="16.852642" &&
+          export PX4_HOME_LON="96.183950" &&
+          export PX4_HOME_ALT="50" &&
+          export PX4_PARAM_MPC_TILTMAX_AIR="22" &&
+          export PX4_PARAM_MPC_XY_VEL_MAX="6" &&
+          export PX4_PARAM_MPC_ACC_HOR="3.0" &&
+          export PX4_PARAM_MPC_ACC_HOR_MAX="3.0" &&
+          export PX4_PARAM_MPC_XY_P="0.75" &&
+          export PX4_PARAM_MPC_XY_VEL_P_ACC="1.4" &&
+          export PX4_PARAM_MPC_XY_VEL_D_ACC="0.2" &&
+          export PX4_PARAM_MPC_MAN_Y_MAX="60" &&
+          export PX4_PARAM_MPC_YAWRAUTO_MAX="35" &&
+          export PX4_PARAM_MPC_YAWRAUTO_ACC="8" &&
+          export PX4_PARAM_MC_YAWRATE_MAX="100" &&
+          export PX4_PARAM_MC_YAW_P="2.0" &&
+          source src/mujoco_4-1-2_px4_1-17_sim/.venv/bin/activate &&
+          bash src/mujoco_4-1-2_px4_1-17_sim/rom_px4_mujoco_adapter/run_px4_sitl.sh
+          --viewer --video --video-width 720 --video-height 576 --video-fps 25
+          --runner-center-100
+          --model src/mujoco_4-1-2_px4_1-17_sim/models/catchy_with_x500_runner.xml
+          --config src/mujoco_4-1-2_px4_1-17_sim/configs/catchy.json;
+          deactivate
+  - qgc:
+      panes:
+        - 'bash .rom_scripts/run_qgc'

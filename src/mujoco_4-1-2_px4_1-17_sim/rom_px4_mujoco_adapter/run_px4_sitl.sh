@@ -123,6 +123,10 @@ export PX4_PARAM_EKF2_MULTI_MAG=2
 export PX4_PARAM_SENS_MAG_MODE=0
 export PX4_PARAM_EKF2_MAG_TYPE=0
 export PX4_PARAM_SENS_MAG_RATE=15
+# 3 = ORBIT_YAW_BEHAVIOUR_HOLD_FRONT_TANGENT_TO_CIRCLE. PX4's default 0
+# points the nose at the orbit centre, making the aircraft fly sideways
+# (or backwards during circle approach) relative to its heading.
+export PX4_PARAM_MC_ORBIT_YAW_MOD="${PX4_PARAM_MC_ORBIT_YAW_MOD:-3}"
 unset PX4_SIMULATOR PX4_GZ_WORLD PX4_GZ_MODEL_POSE PX4_GZ_STANDALONE
 
 PX4_ARGS=(-d -i 0 -s etc/init.d-posix/rcS)

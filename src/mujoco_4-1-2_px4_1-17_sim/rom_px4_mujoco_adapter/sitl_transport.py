@@ -424,7 +424,13 @@ def main() -> None:
     runner_group.add_argument("--runner-square", action="store_true",
                               help="scripted runner: rectangular waypoint loop (legacy --runner)")
     runner_group.add_argument("--runner-center", action="store_true",
-                              help="scripted runner: climb 5 m along catcher centre axis and hover")
+                              help="scripted runner: hover above catcher centre at 20 ft altitude")
+    runner_group.add_argument("--runner-center-100", action="store_true",
+                              help="scripted runner: hover 100 m from catcher centre at 20 ft altitude")
+    parser.add_argument("--runner-distance", type=float, default=100.0,
+                        help="runner --runner-center-100 horizontal distance from catcher in m")
+    parser.add_argument("--runner-altitude", type=float, default=6.096,
+                        help="runner centre-mode world altitude in m (default 20 ft = 6.096 m)")
     parser.add_argument("--runner-speed", type=float, default=1.5,
                         help="runner scripted speed in m/s")
     parser.add_argument("--viewer", action="store_true",
@@ -464,26 +470,35 @@ def main() -> None:
         imu_hz=args.imu_hz, gps_hz=args.gps_hz, state_hz=args.state_hz,
     )
     try:
-        if args.runner_square or args.runner_center:
+        if args.runner_square or args.runner_center or args.runner_center_100:
             try:
                 from .runner_drone import RunnerDrone
             except ImportError:
                 from runner_drone import RunnerDrone
-            if args.runner_center:
+            if args.runner_center or args.runner_center_100:
                 mujoco.mj_forward(model, data)
                 catcher_id = mujoco.mj_name2id(
                     model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
                 )
                 if catcher_id < 0:
                     raise SystemExit("model has no body named 'capture_drone'")
+                distance_m = args.runner_distance if args.runner_center_100 else 0.0
                 waypoints = RunnerDrone.center_climb_waypoints(
                     data.xpos[catcher_id].copy(),
                     data.xmat[catcher_id].reshape(3, 3).copy(),
+                    distance_m=distance_m,
+                    altitude_m=args.runner_altitude,
                 )
                 transport.runner = RunnerDrone(
                     model, data, waypoints=waypoints, speed_mps=args.runner_speed
                 )
-                pattern = "centre climb 5 m + hover"
+                if args.runner_center_100:
+                    pattern = (
+                        f"{args.runner_distance:g} m standoff at "
+                        f"{args.runner_altitude:g} m altitude + hover"
+                    )
+                else:
+                    pattern = f"center hover at {args.runner_altitude:g} m altitude"
             else:
                 transport.runner = RunnerDrone(model, data, speed_mps=args.runner_speed)
                 pattern = "square waypoint loop"

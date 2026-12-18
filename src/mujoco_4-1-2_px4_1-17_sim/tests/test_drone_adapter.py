@@ -72,12 +72,35 @@ class DroneAdapterTests(unittest.TestCase):
         self.assertAlmostEqual(parameters["CA_ROTOR0_KM"], 0.05)
         self.assertAlmostEqual(parameters["CA_ROTOR2_KM"], -0.05)
         self.assertAlmostEqual(parameters["MPC_THR_HOVER"], float(adapter.model.body_subtreemass[adapter.body_id]) * 9.81 / 60)
+        # PX4 zeroes any effectiveness row whose entries are all <= 0.05.
+        yaw_effectiveness = [
+            abs(parameters[f"CA_ROTOR{index}_CT"] * parameters[f"CA_ROTOR{index}_KM"])
+            for index in range(parameters["CA_ROTOR_COUNT"])
+        ]
+        self.assertGreater(max(yaw_effectiveness), 0.05)
+        self.assertLessEqual(max(parameters[f"CA_ROTOR{i}_CT"] for i in range(4)), 100.0)
         hex_parameters = self.load("hexacopter.json").px4_parameters()
         self.assertEqual(hex_parameters["CA_ROTOR_COUNT"], 6)
         self.assertEqual(hex_parameters["MAV_TYPE"], 13)
         self.assertEqual(hex_parameters["PWM_MAIN_FUNC3"], 102)
         self.assertEqual(hex_parameters["PWM_MAIN_FUNC2"], 0)
         self.assertEqual(hex_parameters["PWM_MAIN_FUNC11"], 106)
+
+    def test_explicit_inertial_mass_properties_are_used(self):
+        for filename in ("box_frame_catchy_drone.xml", "catchy_with_x500_runner.xml"):
+            model = mujoco.MjModel.from_xml_path(str(SCRIPTS / "models" / filename))
+            adapter = MuJoCoPX4Adapter(model, mujoco.MjData(model), DroneAdapterConfig())
+            self.assertAlmostEqual(float(model.body_mass[adapter.body_id]), 1.8)
+            np.testing.assert_allclose(model.body_inertia[adapter.body_id], [0.04, 0.04, 0.06], atol=1e-9)
+            parameters = adapter.px4_parameters()
+            self.assertAlmostEqual(parameters["MPC_THR_HOVER"], 1.8 * 9.81 / 60, places=6)
+            for name in ("MC_ROLLRATE_K", "MC_PITCHRATE_K"):
+                self.assertGreaterEqual(parameters[name], 0.01)
+                self.assertLessEqual(parameters[name], 5.0)
+            # The light frame with long arms has far more roll/pitch authority
+            # per unit inertia than PX4's stock tuning assumes.
+            self.assertLess(parameters["MC_ROLLRATE_K"], 1.0)
+            self.assertLess(parameters["MC_PITCHRATE_K"], 1.0)
 
     def test_native_rotated_offset_imu_matches_rigid_point_kinematics(self):
         config = DroneAdapterConfig.from_json(SCRIPTS / "configs/hexacopter.json")
