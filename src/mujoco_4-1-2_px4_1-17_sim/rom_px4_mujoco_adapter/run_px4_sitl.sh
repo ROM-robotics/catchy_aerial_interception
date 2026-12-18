@@ -101,7 +101,10 @@ if [[ "$MODE" == generic* ]]; then
   "$PYTHON_VENV" - <<'PY'
 import socket
 
-for protocol, port in ((socket.SOCK_STREAM, 4560), (socket.SOCK_DGRAM, 14540), (socket.SOCK_DGRAM, 18570)):
+# PX4 binds TCP 4560 (simulator), UDP 18570 (GCS) and UDP 14580 (offboard).
+# UDP 14540 is only the offboard *remote* destination: the trial's passive
+# checker listens there, so it must not be treated as a conflicting port.
+for protocol, port in ((socket.SOCK_STREAM, 4560), (socket.SOCK_DGRAM, 18570), (socket.SOCK_DGRAM, 14580)):
     with socket.socket(socket.AF_INET, protocol) as connection:
         if protocol == socket.SOCK_STREAM:
             connection.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

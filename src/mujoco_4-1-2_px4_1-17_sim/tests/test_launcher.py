@@ -100,6 +100,15 @@ elif Path(sys.argv[1]).name == "drone_adapter.py":
         self.assertEqual(calls[0][-1], "--help")
         self.assertFalse((self.root / "runtime").exists())
 
+    def test_port_precheck_uses_ports_px4_binds_not_checker_port(self):
+        source = LAUNCHER.read_text()
+        self.assertIn("socket.SOCK_STREAM, 4560", source)
+        self.assertIn("socket.SOCK_DGRAM, 18570", source)
+        self.assertIn("socket.SOCK_DGRAM, 14580", source)
+        # 14540 is PX4's offboard *remote* port; the trial checker listens
+        # there, so treating it as a conflict makes every tmux trial fail.
+        self.assertNotIn("socket.SOCK_DGRAM, 14540", source)
+
 
 if __name__ == "__main__":
     unittest.main()

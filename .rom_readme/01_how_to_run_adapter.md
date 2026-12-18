@@ -99,8 +99,10 @@ live ROS 2/DDS validation မဟုတ်ပါ။ Hexacopter အတွက် co
 
 ## $\color{red}{\text{၄။ Headless နှင့် viewer run ခြင်း}}$
 
-ယခင် simulation ကို ရပ်ပြီးမှ စမ်းပါ။ TCP `4560`၊ UDP `14540`, `18570` သုံးနေပြီးသားဆို
-launcher သည် ရပ်မည်။ ဒီ commands များသည် အလိုအလျောက် arm/takeoff မလုပ်ပါ။
+ယခင် simulation ကို ရပ်ပြီးမှ စမ်းပါ။ PX4 က bind လုပ်သော TCP `4560`၊ UDP `18570`, `14580`
+သုံးနေပြီးသားဆို launcher သည် ရပ်မည်။ UDP `14540` က offboard ရဲ့ remote port ဖြစ်ပြီး
+checker က နားထောင်သောကြောင့် ဒီစစ်ဆေးမှုထဲ မပါပါ။ ဒီ commands များသည် အလိုအလျောက်
+arm/takeoff မလုပ်ပါ။
 
 ```bash
 # CLI: 20-second headless Catchy run

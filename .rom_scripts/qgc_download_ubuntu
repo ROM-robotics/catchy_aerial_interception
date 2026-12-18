@@ -5,8 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Repo root (two levels up: src/scripts -> src -> repo root), NOT src/, so that
 # QGroundControl survives a `rm -rf src/` (src/ is the disposable colcon source tree).
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-
-QGC_ID="1sdeH5JlVVzLa-E4edztM7g3Z-oz6in_Y"
+# https://drive.google.com/file/d/165sLSOcOVeIVHnPSlxnp2iMvChUGFBiL/view?usp=sharing
+QGC_ID="165sLSOcOVeIVHnPSlxnp2iMvChUGFBiL"
 
 if ! command -v curl >/dev/null 2>&1; then
   printf 'curl is required. Install it with your system package manager.\n' >&2
