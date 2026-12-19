@@ -395,7 +395,7 @@ Target setpoint မရှိသေးပါက zero ကို အသုံးပ
 MuJoCo XML ရှိ upward camera သည်-
 
 ```xml
-<camera name="upward" mode="fixed" pos="0.85 0 0.435" quat="0 1 0 0" fovy="90"/>
+<camera name="upward" mode="fixed" pos="0 0 0.435" quat="0 1 0 0" fovy="90"/>
 ```
 
 ထို camera အတွက် coordinate relationship များမှာ-
@@ -413,7 +413,7 @@ R_c2b = [[1,  0,  0],
          [0,  0, -1]]
 ```
 
-ဖြစ်သည်။ `VisionPngConfig`/`CameraConfig` သည် CV convention ကို သိမ်းပြီး `camera_to_body` matrix အဖြစ် သိမ်းသည်။ Config ဖတ်ရာတွင် proper rotation matrix ဟုတ်မဟုတ် (`R^T R = I`, determinant = 1) ကို validate လုပ်သည်။ Optical center `(0.85, 0, 0.435)` FLU ကို body frame FRD တွင် `position_body_m = [0.85, 0, -0.435]` အဖြစ် မှတ်ထားသည်။
+ဖြစ်သည်။ `VisionPngConfig`/`CameraConfig` သည် CV convention ကို သိမ်းပြီး `camera_to_body` matrix အဖြစ် သိမ်းသည်။ Config ဖတ်ရာတွင် proper rotation matrix ဟုတ်မဟုတ် (`R^T R = I`, determinant = 1) ကို validate လုပ်သည်။ လက်ရှိ simulation optical center `(0, 0, 0.435)` FLU ကို body frame FRD တွင် `position_body_m = [0.0, 0.0, -0.435]` အဖြစ် မှတ်ထားသည်။ Hardware design မူလ optical center မှာ `(0.85, 0, 0.435)` FLU → `[0.85, 0, -0.435]` FRD ဖြစ်သည်။
 
 ### 7.2 Body → NED Rotation (BynVehicleAdapter)
 
@@ -596,7 +596,7 @@ Adapter သည် `state()` ကို main thread မှ ဖတ်ပြီး s
   - `byn_catch` section တွင် `principal_point: [320.0, 240.0]`
   - `camera_frame: cv`, `body_frame: px4_frd`
   - `camera_to_body: [[1,0,0],[0,-1,0],[0,0,-1]]`
-  - `position_body_m: [0.85, 0.0, -0.435]`
+  - `position_body_m: [0.0, 0.0, -0.435]` (လက်ရှိ simulation centered; hardware design `[0.85, 0.0, -0.435]`)
 
 Follower library သည် external Eigen3/yaml-cpp header များကို မလိုတော့ဘဲ internal small math subset (`include/byn/math3.hpp`) နှင့် minimal YAML reader (`src/runtime.cpp`) ကို အသုံးပြုသည်။ Logger ရဲ့ `emit()` method ကို Qt `emit` macro နှင့် conflict မဖြစ်အောင် `write()` သို့ ပြောင်းထားသည်။
 

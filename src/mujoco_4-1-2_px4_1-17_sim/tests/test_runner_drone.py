@@ -9,7 +9,13 @@ import numpy as np
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 
-from rom_px4_mujoco_adapter.runner_drone import RunnerDrone
+from rom_px4_mujoco_adapter.runner_drone import (
+    RunnerDrone,
+    RunnerGroup,
+    RunnerWaypoint,
+    build_multi_runner_model,
+    multi_runner_body_names,
+)
 
 
 class RunnerDroneTests(unittest.TestCase):
@@ -50,6 +56,242 @@ class RunnerDroneTests(unittest.TestCase):
             runner.step(float(self.model.opt.timestep))
             mujoco.mj_step(self.model, self.data)
         np.testing.assert_allclose(runner.position, start, atol=1e-6)
+
+    def test_upward_camera_waypoints_stagger_altitudes_inside_camera_view(self):
+        camera_id = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_CAMERA, "upward"
+        )
+        camera_pos = self.data.cam_xpos[camera_id].copy()
+        waypoint_sets = RunnerDrone.upward_camera_waypoints(
+            camera_pos,
+            count=6,
+            altitude_m=6.096,
+            altitude_step_m=1.0,
+            radius_m=4.0,
+        )
+        self.assertEqual(len(waypoint_sets), 6)
+        positions = np.array(
+            [[waypoints[0].x, waypoints[0].y, waypoints[0].z]
+             for waypoints in waypoint_sets]
+        )
+        np.testing.assert_allclose(np.diff(positions[:, 2]), 1.0, atol=1e-9)
+        self.assertEqual(len({tuple(np.round(p, 9)) for p in positions}), 6)
+
+        catcher_id = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
+        )
+        root_joint = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_JOINT, "root_free"
+        )
+        qpos_adr = int(self.model.jnt_qposadr[root_joint])
+        tan_half_fov_y = math.tan(
+            math.radians(float(self.model.cam_fovy[camera_id]) / 2.0)
+        )
+        aspect = 720.0 / 576.0
+        for catcher_z in (1.2, 2.0, 3.0, 4.0):
+            self.data.qpos[qpos_adr:qpos_adr + 3] = [0.0, 0.0, catcher_z]
+            self.data.qpos[qpos_adr + 3:qpos_adr + 7] = [1.0, 0.0, 0.0, 0.0]
+            self.data.qvel[:] = 0.0
+            mujoco.mj_forward(self.model, self.data)
+            cam_pos = self.data.cam_xpos[camera_id].copy()
+            cam_rot = self.data.cam_xmat[camera_id].reshape(3, 3).copy()
+            for target in positions:
+                rel = cam_rot.T @ (target - cam_pos)
+                depth = -rel[2]
+                self.assertGreater(depth, 0.0)
+                self.assertLessEqual(
+                    abs(rel[0]), depth * tan_half_fov_y * aspect
+                )
+                self.assertLessEqual(abs(rel[1]), depth * tan_half_fov_y)
+        for waypoints in waypoint_sets:
+            self.assertEqual(waypoints[0].hold_s, float("inf"))
+
+    def test_multi_runner_model_and_group_hold_spread_positions(self):
+        model = build_multi_runner_model(
+            str(SCRIPTS / "models/catchy_with_x500_runner.xml"), count=6
+        )
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+        camera_id = mujoco.mj_name2id(
+            model, mujoco.mjtObj.mjOBJ_CAMERA, "upward"
+        )
+        names = multi_runner_body_names(6)
+        waypoint_sets = RunnerDrone.upward_camera_waypoints(
+            data.cam_xpos[camera_id].copy(), count=6, radius_m=4.0
+        )
+        runners = [
+            RunnerDrone(
+                model,
+                data,
+                body_name=body_name,
+                waypoints=waypoints,
+                capture_enabled=False,
+                capture_slot=slot,
+                capture_slot_count=6,
+            )
+            for slot, (body_name, waypoints) in enumerate(zip(names, waypoint_sets))
+        ]
+        starts = [runner.position.copy() for runner in runners]
+        group = RunnerGroup(runners)
+        self.assertEqual(group.body_names, names)
+        for _ in range(500):
+            group.step(float(model.opt.timestep))
+            mujoco.mj_step(model, data)
+        for start, runner in zip(starts, runners):
+            np.testing.assert_allclose(runner.position, start, atol=1e-6)
+
+    def test_upward_camera_square_waypoints_patrol_inside_camera_view(self):
+        camera_id = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_CAMERA, "upward"
+        )
+        camera_pos = self.data.cam_xpos[camera_id].copy()
+        waypoint_sets = RunnerDrone.upward_camera_square_waypoints(
+            camera_pos,
+            count=6,
+            altitude_m=6.096,
+            altitude_step_m=1.0,
+            radius_m=4.0,
+            square_size_m=1.0,
+        )
+        self.assertEqual(len(waypoint_sets), 6)
+        for index, waypoints in enumerate(waypoint_sets):
+            self.assertEqual(len(waypoints), 4)
+            altitude = 6.096 + index * 1.0
+            for waypoint in waypoints:
+                self.assertAlmostEqual(waypoint.z, altitude, places=9)
+                self.assertEqual(waypoint.hold_s, 0.0)
+            for first, second in zip(waypoints, waypoints[1:] + waypoints[:1]):
+                self.assertAlmostEqual(
+                    math.hypot(first.x - second.x, first.y - second.y),
+                    1.0,
+                    places=6,
+                )
+
+        catcher_id = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
+        )
+        root_joint = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_JOINT, "root_free"
+        )
+        qpos_adr = int(self.model.jnt_qposadr[root_joint])
+        tan_half_fov_y = math.tan(
+            math.radians(float(self.model.cam_fovy[camera_id]) / 2.0)
+        )
+        aspect = 720.0 / 576.0
+        for catcher_z in (1.2, 2.0, 3.0, 4.0):
+            self.data.qpos[qpos_adr:qpos_adr + 3] = [0.0, 0.0, catcher_z]
+            self.data.qpos[qpos_adr + 3:qpos_adr + 7] = [1.0, 0.0, 0.0, 0.0]
+            self.data.qvel[:] = 0.0
+            mujoco.mj_forward(self.model, self.data)
+            cam_pos = self.data.cam_xpos[camera_id].copy()
+            cam_rot = self.data.cam_xmat[camera_id].reshape(3, 3).copy()
+            for waypoints in waypoint_sets:
+                for waypoint in waypoints:
+                    target = np.array([waypoint.x, waypoint.y, waypoint.z])
+                    rel = cam_rot.T @ (target - cam_pos)
+                    depth = -rel[2]
+                    self.assertGreater(depth, 0.0)
+                    self.assertLessEqual(
+                        abs(rel[0]), depth * tan_half_fov_y * aspect
+                    )
+                    self.assertLessEqual(abs(rel[1]), depth * tan_half_fov_y)
+
+    def test_upward_camera_square_waypoints_allow_loops_outside_fov(self):
+        camera_id = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_CAMERA, "upward"
+        )
+        camera_pos = self.data.cam_xpos[camera_id].copy()
+        waypoint_sets = RunnerDrone.upward_camera_square_waypoints(
+            camera_pos,
+            count=6,
+            altitude_m=6.096,
+            altitude_step_m=1.0,
+            radius_m=4.0,
+            square_size_m=10.0,
+        )
+        self.assertEqual(len(waypoint_sets), 6)
+        for waypoints in waypoint_sets:
+            self.assertEqual(len(waypoints), 4)
+            for first, second in zip(waypoints, waypoints[1:] + waypoints[:1]):
+                self.assertAlmostEqual(
+                    math.hypot(first.x - second.x, first.y - second.y),
+                    10.0,
+                    places=6,
+                )
+
+    def test_multi_runner_square_group_moves_while_holding_altitude(self):
+        model = build_multi_runner_model(
+            str(SCRIPTS / "models/catchy_with_x500_runner.xml"), count=6
+        )
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+        camera_id = mujoco.mj_name2id(
+            model, mujoco.mjtObj.mjOBJ_CAMERA, "upward"
+        )
+        names = multi_runner_body_names(6)
+        waypoint_sets = RunnerDrone.upward_camera_square_waypoints(
+            data.cam_xpos[camera_id].copy(),
+            count=6,
+            radius_m=4.0,
+            square_size_m=1.0,
+        )
+        runners = [
+            RunnerDrone(
+                model,
+                data,
+                body_name=body_name,
+                waypoints=waypoints,
+                capture_enabled=False,
+                capture_slot=slot,
+                capture_slot_count=6,
+            )
+            for slot, (body_name, waypoints) in enumerate(zip(names, waypoint_sets))
+        ]
+        starts = [runner.position.copy() for runner in runners]
+        group = RunnerGroup(runners)
+        for _ in range(500):
+            group.step(float(model.opt.timestep))
+            mujoco.mj_step(model, data)
+        for start, runner in zip(starts, runners):
+            self.assertGreater(
+                float(np.linalg.norm(runner.position[:2] - start[:2])), 0.1
+            )
+            self.assertAlmostEqual(
+                float(runner.position[2]), float(start[2]), places=4
+            )
+
+    def test_multi_runners_capture_into_distinct_slots(self):
+        model = build_multi_runner_model(
+            str(SCRIPTS / "models/catchy_with_x500_runner.xml"), count=6
+        )
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+        catcher_id = mujoco.mj_name2id(
+            model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
+        )
+        catcher_pos = data.xpos[catcher_id].copy()
+        catcher_rot = data.xmat[catcher_id].reshape(3, 3).copy()
+        start = catcher_pos + catcher_rot @ np.array([0.0, 0.0, -0.55])
+        waypoints = [
+            RunnerWaypoint(float(start[0]), float(start[1]), float(start[2])),
+            RunnerWaypoint(float(start[0]), float(start[1]), float(start[2])),
+        ]
+        offsets = []
+        for slot, body_name in enumerate(multi_runner_body_names(6)):
+            runner = RunnerDrone(
+                model,
+                data,
+                body_name=body_name,
+                waypoints=waypoints,
+                capture_slot=slot,
+                capture_slot_count=6,
+            )
+            runner.step(float(model.opt.timestep))
+            self.assertTrue(runner.captured)
+            expected = catcher_pos + catcher_rot @ runner.capture_offset_local
+            np.testing.assert_allclose(runner.position, expected, atol=1e-6)
+            offsets.append(runner.capture_offset_local.copy())
+        self.assertEqual(len({tuple(np.round(offset, 9)) for offset in offsets}), 6)
 
 
 if __name__ == "__main__":

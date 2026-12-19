@@ -13,10 +13,11 @@
   </visual>
 
   <asset>
-    <!-- Procedural sky background for the upward camera and flight viewer. -->
-    <texture name="day_sky" type="skybox" builtin="gradient"
-             rgb1="0.18 0.45 0.80" rgb2="0.75 0.88 1.0"
-             width="512" height="3072"/>
+    <!-- Photo-style blue sky cube map for the upward camera and flight viewer. -->
+    <texture name="day_sky" type="skybox"
+             file="assets/textures/sky_blue_clouds.png"
+             gridsize="3 4" gridlayout=".U..LFRB.D.."
+             colorspace="sRGB"/>
     <material name="cloud_mat" rgba="0.96 0.98 1.0 0.88"
               emission="0.65" specular="0" shininess="0"/>
     <material name="frame_mat" rgba="0.14 0.14 0.16 1" specular="0.4" shininess="0.3"/>
@@ -111,8 +112,10 @@
            Optical centre sits above the existing pod. No extra physics mass. -->
       <!-- <camera name="upward" mode="fixed" pos="0 0 0.285"
               quat="0 1 0 0" fovy="90"/> -->
-      <!-- Moved forward along +X (body/north axis) to keep capture volume clear; y=0. -->
-      <camera name="upward" mode="fixed" pos="0.85 0 0.435"
+      <!-- Simulation-only centered camera: ray origin aligns with body x/y=0.
+           Restore forward offset (0.85 0 0.435) and add range-based
+           camera-offset correction when building real hardware. -->
+      <camera name="upward" mode="fixed" pos="0 0 0.435"
               quat="0 1 0 0" fovy="90"/>
 
       <!-- Body frame (visual only, at drone body origin): X=red, Y=green, Z=blue. -->
@@ -123,19 +126,19 @@
       <geom name="body_frame_z" type="cylinder" fromto="0 0 0  0 0 0.15" size="0.006"
             rgba="0 0 1 1" contype="0" conaffinity="0" mass="0"/>
 
-      <!-- Camera frame (visual only), offset from optical center (0.85,0,0.435) so it
+      <!-- Camera frame (visual only), offset from optical center (0,0,0.435) so it
            does not block the lens. Placed slightly below lens so the
            upward camera does not see it. Camera quat 0 1 0 0 gives
            +X_cam=+X_body, +Y_cam=-Y_body, +Z_cam=-Z_body. -->
-      <geom name="cam_frame_x" type="cylinder" fromto="0.89 0.04 0.42  0.97 0.04 0.42" size="0.004"
+      <geom name="cam_frame_x" type="cylinder" fromto="0.04 0.04 0.42  0.12 0.04 0.42" size="0.004"
             rgba="1 0.2 0.2 1" contype="0" conaffinity="0" mass="0"/>
-      <geom name="cam_frame_y" type="cylinder" fromto="0.89 0.04 0.42  0.89 -0.04 0.42" size="0.004"
+      <geom name="cam_frame_y" type="cylinder" fromto="0.04 0.04 0.42  0.04 -0.04 0.42" size="0.004"
             rgba="0.2 1 0.2 1" contype="0" conaffinity="0" mass="0"/>
-      <geom name="cam_frame_z" type="cylinder" fromto="0.89 0.04 0.42  0.89 0.04 0.34" size="0.004"
+      <geom name="cam_frame_z" type="cylinder" fromto="0.04 0.04 0.42  0.04 0.04 0.34" size="0.004"
             rgba="0.2 0.4 1 1" contype="0" conaffinity="0" mass="0"/>
     </body>
-    <!-- Finite world-fixed landmarks: unlike the skybox, these show parallax. -->
-    <include file="cloud_layer.xml"/>
+    <!-- Clouds are painted into the day_sky skybox texture; the legacy
+         ellipsoid cloud_layer.xml is intentionally not included. -->
   </worldbody>
 
   <!-- Simple upward force actuators at each rotor site (replace/extend with custom thrust + yaw torque plugin/controller) -->

@@ -3,8 +3,11 @@
 Runner is a dynamic free-joint body (contact-capable). Scripted control sets
 desired velocity toward waypoints: --runner-square follows a rectangular loop,
 --runner-center hovers above the catcher centre at 20 ft (6.096 m) altitude,
-and --runner-center-100 hovers 100 m away from the catcher centre at 20 ft
-altitude. On capture it attaches under the catcher.
+--runner-center-100 hovers 100 m away from the catcher centre at 20 ft
+altitude, and --runner-multi spreads multiple runners at staggered altitudes
+inside the catcher's upward camera view with a separate capture slot per
+runner, and --runner-multi-square keeps each of them on a square patrol loop
+inside that same upward camera view. On capture it attaches under the catcher.
 """
 
 from __future__ import annotations
@@ -14,6 +17,15 @@ from dataclasses import dataclass
 
 import mujoco
 import numpy as np
+
+
+DEFAULT_MULTI_RUNNER_COUNT = 6
+DEFAULT_MULTI_RUNNER_RADIUS_M = 4.0
+DEFAULT_MULTI_ALTITUDE_STEP_M = 1.0
+DEFAULT_MULTI_SQUARE_SIZE_M = 1.0
+DEFAULT_UPWARD_CAMERA_REFERENCE_RISE_M = 1.0
+MULTI_RUNNER_CAPTURE_SLOT_RADIUS_M = 0.45
+CAPTURE_OFFSET_LOCAL_Z_M = -0.65
 
 
 @dataclass
@@ -38,6 +50,8 @@ class RunnerDrone:
         speed_mps: float = 1.5,
         yaw_rate_rps: float = 0.8,
         capture_enabled: bool = True,
+        capture_slot: int = 0,
+        capture_slot_count: int = 1,
     ) -> None:
         self.model = model
         self.data = data
@@ -50,6 +64,10 @@ class RunnerDrone:
             raise ValueError("speed_mps must be > 0")
         if self.yaw_rate_rps < 0:
             raise ValueError("yaw_rate_rps must be >= 0")
+        if capture_slot_count < 1:
+            raise ValueError("capture_slot_count must be >= 1")
+        if not 0 <= capture_slot < capture_slot_count:
+            raise ValueError("capture_slot must be in [0, capture_slot_count)")
 
         self.body_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, body_name)
         if self.body_id < 0:
@@ -85,7 +103,20 @@ class RunnerDrone:
         self.hold_until = 0.0
         self.yaw_rad = 0.0
         self.captured = False
-        self.capture_offset_local = np.array([0.0, 0.0, -0.65], dtype=float)
+        if capture_slot_count == 1:
+            self.capture_offset_local = np.array(
+                [0.0, 0.0, CAPTURE_OFFSET_LOCAL_Z_M], dtype=float
+            )
+        else:
+            angle = 2.0 * math.pi * float(capture_slot) / float(capture_slot_count)
+            self.capture_offset_local = np.array(
+                [
+                    MULTI_RUNNER_CAPTURE_SLOT_RADIUS_M * math.cos(angle),
+                    MULTI_RUNNER_CAPTURE_SLOT_RADIUS_M * math.sin(angle),
+                    CAPTURE_OFFSET_LOCAL_Z_M,
+                ],
+                dtype=float,
+            )
         self.reset()
 
     @staticmethod
@@ -136,6 +167,123 @@ class RunnerDrone:
             hold_s=float("inf"),
         )
         return [waypoint, RunnerWaypoint(waypoint.x, waypoint.y, waypoint.z, hold_s=float("inf"))]
+
+    @staticmethod
+    def upward_camera_waypoints(
+        camera_pos: np.ndarray,
+        *,
+        count: int = DEFAULT_MULTI_RUNNER_COUNT,
+        altitude_m: float = 6.096,
+        altitude_step_m: float = DEFAULT_MULTI_ALTITUDE_STEP_M,
+        radius_m: float = DEFAULT_MULTI_RUNNER_RADIUS_M,
+        reference_takeoff_rise_m: float = DEFAULT_UPWARD_CAMERA_REFERENCE_RISE_M,
+    ) -> list[list[RunnerWaypoint]]:
+        """Spread runners at staggered altitudes inside the upward camera cone.
+
+        The horizontal offsets scale with each runner's height above an assumed
+        post-takeoff camera altitude so the runners fan out across the upward
+        camera frame while remaining visible at different image scales.
+        """
+        if count < 1:
+            raise ValueError("count must be >= 1")
+        if radius_m < 0:
+            raise ValueError("radius_m must be >= 0")
+        if altitude_step_m < 0:
+            raise ValueError("altitude_step_m must be >= 0")
+        camera = np.asarray(camera_pos, dtype=float)
+        reference_camera_z = float(camera[2]) + float(reference_takeoff_rise_m)
+        altitudes = [
+            float(altitude_m) + index * float(altitude_step_m)
+            for index in range(count)
+        ]
+        depths = [altitude - reference_camera_z for altitude in altitudes]
+        if any(depth <= 0 for depth in depths):
+            raise ValueError(
+                "runner altitudes must be above the reference takeoff camera altitude"
+            )
+        max_depth = max(depths)
+        waypoint_sets = []
+        for index, (altitude, depth) in enumerate(zip(altitudes, depths)):
+            angle = 2.0 * math.pi * index / count
+            horizontal_radius = float(radius_m) * depth / max_depth
+            x = float(camera[0] + horizontal_radius * math.cos(angle))
+            y = float(camera[1] + horizontal_radius * math.sin(angle))
+            waypoint = RunnerWaypoint(x, y, altitude, hold_s=float("inf"))
+            waypoint_sets.append(
+                [waypoint, RunnerWaypoint(x, y, altitude, hold_s=float("inf"))]
+            )
+        return waypoint_sets
+
+    @staticmethod
+    def upward_camera_square_waypoints(
+        camera_pos: np.ndarray,
+        *,
+        count: int = DEFAULT_MULTI_RUNNER_COUNT,
+        altitude_m: float = 6.096,
+        altitude_step_m: float = DEFAULT_MULTI_ALTITUDE_STEP_M,
+        radius_m: float = DEFAULT_MULTI_RUNNER_RADIUS_M,
+        square_size_m: float = DEFAULT_MULTI_SQUARE_SIZE_M,
+        reference_takeoff_rise_m: float = DEFAULT_UPWARD_CAMERA_REFERENCE_RISE_M,
+    ) -> list[list[RunnerWaypoint]]:
+        """Give each runner a square patrol loop around its station.
+
+        When the square fits the per-altitude horizontal budget used by
+        ``upward_camera_waypoints``, the station is pulled inward so every
+        corner remains inside the upward camera view. Larger squares are allowed
+        and may extend outside the camera FOV. Loops start at rotated corners
+        and alternate direction so the runners do not move in lockstep.
+        """
+        if count < 1:
+            raise ValueError("count must be >= 1")
+        if radius_m < 0:
+            raise ValueError("radius_m must be >= 0")
+        if altitude_step_m < 0:
+            raise ValueError("altitude_step_m must be >= 0")
+        if square_size_m <= 0:
+            raise ValueError("square_size_m must be > 0")
+        camera = np.asarray(camera_pos, dtype=float)
+        reference_camera_z = float(camera[2]) + float(reference_takeoff_rise_m)
+        altitudes = [
+            float(altitude_m) + index * float(altitude_step_m)
+            for index in range(count)
+        ]
+        depths = [altitude - reference_camera_z for altitude in altitudes]
+        if any(depth <= 0 for depth in depths):
+            raise ValueError(
+                "runner altitudes must be above the reference takeoff camera altitude"
+            )
+        max_depth = max(depths)
+        half_side = 0.5 * float(square_size_m)
+        corner_radius = half_side * math.sqrt(2.0)
+        waypoint_sets = []
+        for index, (altitude, depth) in enumerate(zip(altitudes, depths)):
+            max_radius = float(radius_m) * depth / max_depth
+            station_angle = 2.0 * math.pi * index / count
+            # Pull the station inward when that keeps every corner inside the
+            # FOV budget. Oversized loops stay at their ring station and are
+            # allowed to extend outside the camera FOV.
+            station_radius = max_radius - corner_radius
+            if station_radius < 0.0:
+                station_radius = max_radius
+            center_x = float(camera[0] + station_radius * math.cos(station_angle))
+            center_y = float(camera[1] + station_radius * math.sin(station_angle))
+            corners = [
+                (center_x + half_side, center_y + half_side),
+                (center_x - half_side, center_y + half_side),
+                (center_x - half_side, center_y - half_side),
+                (center_x + half_side, center_y - half_side),
+            ]
+            start_corner = index % len(corners)
+            corners = corners[start_corner:] + corners[:start_corner]
+            if index % 2 == 1:
+                corners = [corners[0]] + list(reversed(corners[1:]))
+            waypoint_sets.append(
+                [
+                    RunnerWaypoint(float(x), float(y), float(altitude))
+                    for x, y in corners
+                ]
+            )
+        return waypoint_sets
 
     @property
     def position(self) -> np.ndarray:
@@ -228,7 +376,10 @@ class RunnerDrone:
             self.captured = True
             self._set_capture_ropes_visible(True)
             self._attach_to_catcher()
-            print(f"[runner] captured by {self.catcher_body_name}", flush=True)
+            print(
+                f"[runner] {self.body_name} captured by {self.catcher_body_name}",
+                flush=True,
+            )
             return
 
         now = float(self.data.time)
@@ -288,4 +439,87 @@ class RunnerDrone:
             self.captured = True
             self._set_capture_ropes_visible(True)
             self._attach_to_catcher()
-            print(f"[runner] captured by {self.catcher_body_name}", flush=True)
+            print(
+                f"[runner] {self.body_name} captured by {self.catcher_body_name}",
+                flush=True,
+            )
+
+
+def multi_runner_body_names(count: int = DEFAULT_MULTI_RUNNER_COUNT) -> list[str]:
+    """Return model body names for the base runner plus cloned runners."""
+    if count < 1:
+        raise ValueError("count must be >= 1")
+    return ["runner_drone"] + [
+        f"runner_drone_{index}" for index in range(2, count + 1)
+    ]
+
+
+class RunnerGroup:
+    """Step multiple scripted runner targets in lockstep."""
+
+    def __init__(self, runners: list[RunnerDrone]) -> None:
+        if not runners:
+            raise ValueError("RunnerGroup requires at least one runner")
+        self.runners = list(runners)
+
+    @property
+    def body_names(self) -> list[str]:
+        return [runner.body_name for runner in self.runners]
+
+    def step(self, dt: float) -> None:
+        for runner in self.runners:
+            runner.step(dt)
+
+
+def build_multi_runner_model(
+    model_path: str,
+    count: int = DEFAULT_MULTI_RUNNER_COUNT,
+) -> mujoco.MjModel:
+    """Compile a model containing ``count`` cloned runner bodies."""
+    if count < 1:
+        raise ValueError("count must be >= 1")
+    spec = mujoco.MjSpec.from_file(str(model_path))
+    names = multi_runner_body_names(count)
+    base = spec.body(names[0])
+    if base is None:
+        raise ValueError(f"model has no body named {names[0]!r}")
+
+    for index, body_name in enumerate(names[1:], start=2):
+        if spec.body(body_name) is not None:
+            continue
+        body = spec.worldbody.add_body(
+            name=body_name,
+            pos=[
+                float(base.pos[0]) + 2.0 * (index - 1),
+                float(base.pos[1]),
+                float(base.pos[2]),
+            ],
+        )
+        body.add_freejoint(name=f"runner_free_{index}")
+        body.explicitinertial = base.explicitinertial
+        body.mass = base.mass
+        body.inertia = base.inertia
+        body.ipos = base.ipos
+        body.iquat = base.iquat
+        for geom in base.geoms:
+            clone = body.add_geom()
+            if geom.name:
+                clone.name = f"{geom.name}_{index}"
+            clone.type = geom.type
+            clone.size = np.asarray(geom.size, dtype=float).tolist()
+            clone.pos = np.asarray(geom.pos, dtype=float).tolist()
+            clone.quat = np.asarray(geom.quat, dtype=float).tolist()
+            if geom.type == mujoco.mjtGeom.mjGEOM_CAPSULE and np.all(
+                np.isfinite(geom.fromto[:3])
+            ):
+                clone.fromto = np.asarray(geom.fromto, dtype=float).tolist()
+            clone.rgba = np.asarray(geom.rgba, dtype=float).tolist()
+            clone.contype = int(geom.contype)
+            clone.conaffinity = int(geom.conaffinity)
+            clone.friction = np.asarray(geom.friction, dtype=float).tolist()
+            if geom.material:
+                clone.material = geom.material
+            if np.isfinite(geom.mass):
+                clone.mass = float(geom.mass)
+
+    return spec.compile()

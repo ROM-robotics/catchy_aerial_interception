@@ -7,3 +7,4 @@ shopt -s nullglob
 rm -rf output_*
 
 rm -rf *_csvs
+rm *.csv

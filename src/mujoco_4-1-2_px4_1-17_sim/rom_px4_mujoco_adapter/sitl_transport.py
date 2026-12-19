@@ -427,12 +427,24 @@ def main() -> None:
                               help="scripted runner: hover above catcher centre at 20 ft altitude")
     runner_group.add_argument("--runner-center-100", action="store_true",
                               help="scripted runner: hover 100 m from catcher centre at 20 ft altitude")
+    runner_group.add_argument("--runner-multi", action="store_true",
+                              help="scripted runners: staggered altitudes above catcher inside upward camera view")
+    runner_group.add_argument("--runner-multi-square", action="store_true",
+                              help="scripted runners: staggered altitudes with square patrol loops inside upward camera view")
     parser.add_argument("--runner-distance", type=float, default=100.0,
                         help="runner --runner-center-100 horizontal distance from catcher in m")
     parser.add_argument("--runner-altitude", type=float, default=6.096,
-                        help="runner centre-mode world altitude in m (default 20 ft = 6.096 m)")
+                        help="runner centre mode altitude or --runner-multi lowest altitude in m (default 20 ft = 6.096 m)")
     parser.add_argument("--runner-speed", type=float, default=1.5,
                         help="runner scripted speed in m/s")
+    parser.add_argument("--runner-count", type=int, default=6,
+                        help="number of runners for --runner-multi (default 6)")
+    parser.add_argument("--runner-radius", type=float, default=4.0,
+                        help="--runner-multi outermost horizontal spread around upward camera in m (default 4.0)")
+    parser.add_argument("--runner-altitude-step", type=float, default=1.0,
+                        help="--runner-multi altitude separation between runners in m (default 1.0)")
+    parser.add_argument("--runner-square-size", type=float, default=1.0,
+                        help="--runner-multi-square square patrol side length in m (default 1.0)")
     parser.add_argument("--viewer", action="store_true",
                         help="open the flight viewer with a Follow Camera button (F)")
     parser.add_argument("--system-id", type=int, default=1, help="PX4 MAV_SYS_ID to accept actuator commands from")
@@ -457,7 +469,35 @@ def main() -> None:
     args = parser.parse_args()
 
     config = DroneAdapterConfig.from_json(args.config) if args.config else DroneAdapterConfig()
-    model = mujoco.MjModel.from_xml_path(str(args.model or config.model_path or MODEL_PATH))
+    model_source = args.model or config.model_path or MODEL_PATH
+    runner_mode = (
+        args.runner_square
+        or args.runner_center
+        or args.runner_center_100
+        or args.runner_multi
+        or args.runner_multi_square
+    )
+    if runner_mode:
+        try:
+            from .runner_drone import (
+                RunnerDrone,
+                RunnerGroup,
+                build_multi_runner_model,
+                multi_runner_body_names,
+            )
+        except ImportError:
+            from runner_drone import (
+                RunnerDrone,
+                RunnerGroup,
+                build_multi_runner_model,
+                multi_runner_body_names,
+            )
+    if args.runner_multi or args.runner_multi_square:
+        model = build_multi_runner_model(
+            str(model_source), count=args.runner_count
+        )
+    else:
+        model = mujoco.MjModel.from_xml_path(str(model_source))
     data = mujoco.MjData(model)
     transport = SITLTransport(
         model=model,
@@ -470,12 +510,72 @@ def main() -> None:
         imu_hz=args.imu_hz, gps_hz=args.gps_hz, state_hz=args.state_hz,
     )
     try:
-        if args.runner_square or args.runner_center or args.runner_center_100:
-            try:
-                from .runner_drone import RunnerDrone
-            except ImportError:
-                from runner_drone import RunnerDrone
-            if args.runner_center or args.runner_center_100:
+        if runner_mode:
+            if args.runner_multi or args.runner_multi_square:
+                mujoco.mj_forward(model, data)
+                catcher_id = mujoco.mj_name2id(
+                    model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
+                )
+                if catcher_id < 0:
+                    raise SystemExit("model has no body named 'capture_drone'")
+                camera_id = mujoco.mj_name2id(
+                    model, mujoco.mjtObj.mjOBJ_CAMERA, "upward"
+                )
+                layout_origin = (
+                    data.cam_xpos[camera_id].copy()
+                    if camera_id >= 0
+                    else data.xpos[catcher_id].copy()
+                )
+                if args.runner_multi_square:
+                    waypoint_sets = RunnerDrone.upward_camera_square_waypoints(
+                        layout_origin,
+                        count=args.runner_count,
+                        altitude_m=args.runner_altitude,
+                        altitude_step_m=args.runner_altitude_step,
+                        radius_m=args.runner_radius,
+                        square_size_m=args.runner_square_size,
+                    )
+                    motion_description = (
+                        f"{args.runner_square_size:g} m square patrol loops"
+                    )
+                else:
+                    waypoint_sets = RunnerDrone.upward_camera_waypoints(
+                        layout_origin,
+                        count=args.runner_count,
+                        altitude_m=args.runner_altitude,
+                        altitude_step_m=args.runner_altitude_step,
+                        radius_m=args.runner_radius,
+                    )
+                    motion_description = "stable hover"
+                body_names = multi_runner_body_names(args.runner_count)
+                runners = [
+                    RunnerDrone(
+                        model,
+                        data,
+                        body_name=body_name,
+                        waypoints=waypoints,
+                        speed_mps=args.runner_speed,
+                        capture_slot=slot,
+                        capture_slot_count=args.runner_count,
+                    )
+                    for slot, (body_name, waypoints) in enumerate(
+                        zip(body_names, waypoint_sets)
+                    )
+                ]
+                transport.runner = RunnerGroup(runners)
+                highest_altitude = (
+                    args.runner_altitude
+                    + (args.runner_count - 1) * args.runner_altitude_step
+                )
+                print(
+                    f"Runner targets active: {args.runner_count} runners above "
+                    f"upward camera ({args.runner_altitude:g}-"
+                    f"{highest_altitude:g} m altitude, spread up to "
+                    f"{args.runner_radius:g} m, {motion_description}, "
+                    f"scripted, no PX4)",
+                    flush=True,
+                )
+            elif args.runner_center or args.runner_center_100:
                 mujoco.mj_forward(model, data)
                 catcher_id = mujoco.mj_name2id(
                     model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
@@ -499,14 +599,18 @@ def main() -> None:
                     )
                 else:
                     pattern = f"center hover at {args.runner_altitude:g} m altitude"
+                print(
+                    f"Runner target active: {transport.runner.body_name} "
+                    f"({pattern}, scripted, no PX4)",
+                    flush=True,
+                )
             else:
                 transport.runner = RunnerDrone(model, data, speed_mps=args.runner_speed)
-                pattern = "square waypoint loop"
-            print(
-                f"Runner target active: {transport.runner.body_name} "
-                f"({pattern}, scripted, no PX4)",
-                flush=True,
-            )
+                print(
+                    f"Runner target active: {transport.runner.body_name} "
+                    f"(square waypoint loop, scripted, no PX4)",
+                    flush=True,
+                )
         if args.video:
             try:
                 from .upward_video import UpwardVideo
