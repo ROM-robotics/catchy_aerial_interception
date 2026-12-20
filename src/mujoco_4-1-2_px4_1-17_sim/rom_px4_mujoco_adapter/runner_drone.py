@@ -36,6 +36,43 @@ class RunnerWaypoint:
     hold_s: float = 0.0
 
 
+def _rotation_z(yaw_rad: float) -> np.ndarray:
+    c = math.cos(yaw_rad)
+    s = math.sin(yaw_rad)
+    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], dtype=float)
+
+
+def _mat_to_quat_wxyz(rot: np.ndarray) -> np.ndarray:
+    m = np.asarray(rot, dtype=float).reshape(3, 3)
+    trace = float(m[0, 0] + m[1, 1] + m[2, 2])
+    if trace > 0.0:
+        scale = math.sqrt(trace + 1.0) * 2.0
+        w = 0.25 * scale
+        x = (m[2, 1] - m[1, 2]) / scale
+        y = (m[0, 2] - m[2, 0]) / scale
+        z = (m[1, 0] - m[0, 1]) / scale
+    elif m[0, 0] > m[1, 1] and m[0, 0] > m[2, 2]:
+        scale = math.sqrt(1.0 + m[0, 0] - m[1, 1] - m[2, 2]) * 2.0
+        w = (m[2, 1] - m[1, 2]) / scale
+        x = 0.25 * scale
+        y = (m[0, 1] + m[1, 0]) / scale
+        z = (m[0, 2] + m[2, 0]) / scale
+    elif m[1, 1] > m[2, 2]:
+        scale = math.sqrt(1.0 + m[1, 1] - m[0, 0] - m[2, 2]) * 2.0
+        w = (m[0, 2] - m[2, 0]) / scale
+        x = (m[0, 1] + m[1, 0]) / scale
+        y = 0.25 * scale
+        z = (m[1, 2] + m[2, 1]) / scale
+    else:
+        scale = math.sqrt(1.0 + m[2, 2] - m[0, 0] - m[1, 1]) * 2.0
+        w = (m[1, 0] - m[0, 1]) / scale
+        x = (m[0, 2] + m[2, 0]) / scale
+        y = (m[1, 2] + m[2, 1]) / scale
+        z = 0.25 * scale
+    quat = np.array([w, x, y, z], dtype=float)
+    return quat / np.linalg.norm(quat)
+
+
 class RunnerDrone:
     """Move a named runner body along a simple scripted path."""
 
@@ -72,6 +109,17 @@ class RunnerDrone:
         self.body_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, body_name)
         if self.body_id < 0:
             raise ValueError(f"model has no body named {body_name!r}")
+        self.runner_geom_ids = [
+            gid for gid in range(model.ngeom)
+            if int(model.geom_bodyid[gid]) == self.body_id
+        ]
+        self.saved_collision = {
+            gid: (
+                int(model.geom_contype[gid]),
+                int(model.geom_conaffinity[gid]),
+            )
+            for gid in self.runner_geom_ids
+        }
         self.mocap_id = int(model.body_mocapid[self.body_id])
         self.joint_id = -1
         # For dynamic runner, expect a free joint named runner_free (or first joint on body).
@@ -103,6 +151,7 @@ class RunnerDrone:
         self.hold_until = 0.0
         self.yaw_rad = 0.0
         self.captured = False
+        self.capture_local_rot: np.ndarray | None = None
         if capture_slot_count == 1:
             self.capture_offset_local = np.array(
                 [0.0, 0.0, CAPTURE_OFFSET_LOCAL_Z_M], dtype=float
@@ -294,6 +343,9 @@ class RunnerDrone:
     def _set_pose(self, pos: np.ndarray, yaw_rad: float) -> None:
         half = 0.5 * yaw_rad
         quat = np.array([math.cos(half), 0.0, 0.0, math.sin(half)], dtype=float)
+        self._set_pose_quat(pos, quat)
+
+    def _set_pose_quat(self, pos: np.ndarray, quat: np.ndarray) -> None:
         if self.is_mocap:
             self.data.mocap_pos[self.mocap_id] = pos
             self.data.mocap_quat[self.mocap_id] = quat
@@ -312,11 +364,23 @@ class RunnerDrone:
         start = self.waypoints[0]
         self.yaw_rad = 0.0
         self.captured = False
+        self.capture_local_rot = None
+        self._restore_runner_collisions()
         self.hold_until = float(self.data.time) + float(start.hold_s)
         self._set_pose(np.array([start.x, start.y, start.z], dtype=float), self.yaw_rad)
         self._set_velocity(np.zeros(3), 0.0)
         self._set_capture_ropes_visible(False)
         mujoco.mj_forward(self.model, self.data)
+
+    def _disable_runner_collisions(self) -> None:
+        for gid in self.runner_geom_ids:
+            self.model.geom_contype[gid] = 0
+            self.model.geom_conaffinity[gid] = 0
+
+    def _restore_runner_collisions(self) -> None:
+        for gid, (contype, conaffinity) in self.saved_collision.items():
+            self.model.geom_contype[gid] = contype
+            self.model.geom_conaffinity[gid] = conaffinity
 
     def _set_yaw(self, yaw_rad: float) -> None:
         # Preserve current position.
@@ -352,8 +416,27 @@ class RunnerDrone:
         if catcher_pos is None:
             return
         target = catcher_pos + catcher_rot @ self.capture_offset_local
-        self._set_pose(target, self.yaw_rad)
+        if self.capture_local_rot is not None:
+            target_rot = catcher_rot @ self.capture_local_rot
+            self._set_pose_quat(target, _mat_to_quat_wxyz(target_rot))
+        else:
+            self._set_pose(target, self.yaw_rad)
         self._set_velocity(np.zeros(3), 0.0)
+
+    def _lock_in_net(self) -> None:
+        if self.captured:
+            return
+        self.captured = True
+        catcher_pos, catcher_rot = self._catcher_pose()
+        if catcher_rot is not None:
+            self.capture_local_rot = catcher_rot.T @ _rotation_z(self.yaw_rad)
+        self._disable_runner_collisions()
+        self._set_capture_ropes_visible(True)
+        self._attach_to_catcher()
+        print(
+            f"[runner] {self.body_name} captured by {self.catcher_body_name}",
+            flush=True,
+        )
 
     def step(self, dt: float) -> None:
         if dt <= 0:
@@ -368,18 +451,12 @@ class RunnerDrone:
             self.data.xfrc_applied[self.body_id, 3:] = 0.0
 
         if self.captured:
-            # Stay attached under catcher after capture.
+            # Stay locked still in the net: no relative motion, contacts, or spin.
             self._attach_to_catcher()
             return
 
         if self.capture_enabled and self._is_inside_capture_zone():
-            self.captured = True
-            self._set_capture_ropes_visible(True)
-            self._attach_to_catcher()
-            print(
-                f"[runner] {self.body_name} captured by {self.catcher_body_name}",
-                flush=True,
-            )
+            self._lock_in_net()
             return
 
         now = float(self.data.time)
@@ -436,13 +513,7 @@ class RunnerDrone:
 
         # Capture check after movement too.
         if self.capture_enabled and self._is_inside_capture_zone():
-            self.captured = True
-            self._set_capture_ropes_visible(True)
-            self._attach_to_catcher()
-            print(
-                f"[runner] {self.body_name} captured by {self.catcher_body_name}",
-                flush=True,
-            )
+            self._lock_in_net()
 
 
 def multi_runner_body_names(count: int = DEFAULT_MULTI_RUNNER_COUNT) -> list[str]:

@@ -293,6 +293,76 @@ class RunnerDroneTests(unittest.TestCase):
             offsets.append(runner.capture_offset_local.copy())
         self.assertEqual(len({tuple(np.round(offset, 9)) for offset in offsets}), 6)
 
+    def test_captured_runner_stays_still_in_net_when_catcher_moves(self):
+        model = build_multi_runner_model(
+            str(SCRIPTS / "models/catchy_with_x500_runner.xml"), count=6
+        )
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+        catcher_id = mujoco.mj_name2id(
+            model, mujoco.mjtObj.mjOBJ_BODY, "capture_drone"
+        )
+        catcher_pos = data.xpos[catcher_id].copy()
+        catcher_rot = data.xmat[catcher_id].reshape(3, 3).copy()
+        start = catcher_pos + catcher_rot @ np.array([0.0, 0.0, -0.55])
+        waypoints = [
+            RunnerWaypoint(float(start[0]), float(start[1]), float(start[2])),
+            RunnerWaypoint(float(start[0]) + 3.0, float(start[1]), float(start[2])),
+        ]
+        runner = RunnerDrone(
+            model,
+            data,
+            waypoints=waypoints,
+            capture_slot=2,
+            capture_slot_count=6,
+        )
+        dt = float(model.opt.timestep)
+        runner.step(dt)
+        self.assertTrue(runner.captured)
+        self.assertIsNotNone(runner.capture_local_rot)
+        self.assertTrue(
+            all(int(model.geom_contype[gid]) == 0 for gid in runner.runner_geom_ids)
+        )
+        local_rot = runner.capture_local_rot.copy()
+
+        root_joint = mujoco.mj_name2id(
+            model, mujoco.mjtObj.mjOBJ_JOINT, "root_free"
+        )
+        qpos_adr = int(model.jnt_qposadr[root_joint])
+        qvel_adr = int(model.jnt_dofadr[root_joint])
+        for step in range(30):
+            yaw = 0.02 * step
+            half = 0.5 * yaw
+            data.qpos[qpos_adr:qpos_adr + 3] = [
+                0.01 * step, -0.005 * step, 1.2 + 0.01 * step
+            ]
+            data.qpos[qpos_adr + 3:qpos_adr + 7] = [
+                math.cos(half), 0.0, 0.0, math.sin(half)
+            ]
+            data.qvel[qvel_adr:qvel_adr + 6] = 0.0
+            mujoco.mj_forward(model, data)
+            runner.step(dt)
+            mujoco.mj_forward(model, data)
+            current_catcher_pos = data.xpos[catcher_id].copy()
+            current_catcher_rot = data.xmat[catcher_id].reshape(3, 3).copy()
+            rel_pos = current_catcher_rot.T @ (runner.position - current_catcher_pos)
+            np.testing.assert_allclose(rel_pos, runner.capture_offset_local, atol=1e-6)
+            rel_rot = (
+                current_catcher_rot.T @ data.xmat[runner.body_id].reshape(3, 3)
+            )
+            np.testing.assert_allclose(rel_rot, local_rot, atol=1e-6)
+            np.testing.assert_allclose(
+                data.qvel[runner.qvel_adr:runner.qvel_adr + 6],
+                0.0,
+                atol=1e-12,
+            )
+            mujoco.mj_step(model, data)
+            np.testing.assert_allclose(
+                data.qvel[runner.qvel_adr:runner.qvel_adr + 6],
+                0.0,
+                atol=1e-8,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
