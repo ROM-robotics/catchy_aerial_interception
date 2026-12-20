@@ -108,6 +108,7 @@ class SITLTransport:
         )
         self._capture_state_initialized = False
         self._reported_capture_bodies: set[str] = set()
+        self._last_capture_debug_at = -1e9
         self.origin_latitude_deg = origin_latitude_deg
         self.origin_longitude_deg = origin_longitude_deg
         self.origin_altitude_m = origin_altitude_m
@@ -410,6 +411,34 @@ class SITLTransport:
                 f"[capture] ground-truth {body_name} captured at t={float(self.data.time):.3f}s",
                 flush=True,
             )
+        if self._reported_capture_bodies:
+            return
+        now = float(self.data.time)
+        if now - self._last_capture_debug_at >= 0.25:
+            self._last_capture_debug_at = now
+            nearest = None
+            nearest_rel = None
+            nearest_dist = None
+            for runner in runners:
+                relative = getattr(runner, "capture_relative_position", None)
+                if relative is None:
+                    continue
+                rel = relative()
+                if rel is None:
+                    continue
+                distance = float(np.linalg.norm(rel))
+                if nearest_dist is None or distance < nearest_dist:
+                    nearest = runner
+                    nearest_rel = rel
+                    nearest_dist = distance
+            if nearest_rel is not None and nearest_dist is not None and nearest_dist <= 3.0:
+                body_name = getattr(nearest, "body_name", "") or "runner"
+                print(
+                    f"[capture-debug] t={now:.3f} body={body_name} "
+                    f"rel=({nearest_rel[0]:.2f},{nearest_rel[1]:.2f},{nearest_rel[2]:.2f}) "
+                    f"dist={nearest_dist:.2f}",
+                    flush=True,
+                )
 
     def step_once(self, real_time_sync: bool = True) -> dict[str, float]:
         loop_started = time.monotonic()

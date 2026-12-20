@@ -398,11 +398,17 @@ class RunnerDrone:
         rot = self.data.xmat[self.catcher_body_id].reshape(3, 3).copy()
         return pos, rot
 
-    def _is_inside_capture_zone(self) -> bool:
+    def capture_relative_position(self):
+        """Return the runner position in the catcher body frame, or None."""
         catcher_pos, catcher_rot = self._catcher_pose()
         if catcher_pos is None:
+            return None
+        return catcher_rot.T @ (self.position - catcher_pos)
+
+    def _is_inside_capture_zone(self) -> bool:
+        rel = self.capture_relative_position()
+        if rel is None:
             return False
-        rel = catcher_rot.T @ (self.position - catcher_pos)
         # Simple pocket under the catcher frame (tunable). Runner center only.
         # Frame: 1.5m x 1.5m x 0.7m (z in [-0.35, +0.35]).
         return (
