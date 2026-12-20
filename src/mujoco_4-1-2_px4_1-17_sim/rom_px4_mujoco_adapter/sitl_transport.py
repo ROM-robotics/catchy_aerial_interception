@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import time
 from pathlib import Path
 
@@ -70,6 +72,7 @@ class SITLTransport:
         imu_hz: float = 250.0,
         gps_hz: float = 10.0,
         state_hz: float = 50.0,
+        capture_file: str | Path | None = None,
     ) -> None:
         if not all(np.isfinite(value) and value > 0 for value in (actuator_timeout_seconds, connection_timeout_seconds, imu_hz, gps_hz, state_hz)):
             raise ValueError("transport timeouts must be positive")
@@ -98,6 +101,13 @@ class SITLTransport:
         self.connection_string = connection_string
         self.video = None
         self.runner = None
+        self.capture_file = (
+            Path(capture_file)
+            if capture_file is not None
+            else Path(os.environ.get("BYN_CATCH_CAPTURE_FILE", "/tmp/byn_catch_capture.json"))
+        )
+        self._capture_state_initialized = False
+        self._reported_capture_bodies: set[str] = set()
         self.origin_latitude_deg = origin_latitude_deg
         self.origin_longitude_deg = origin_longitude_deg
         self.origin_altitude_m = origin_altitude_m
@@ -366,6 +376,41 @@ class SITLTransport:
             armed=self.last_actuator_armed and not self.actuator_timed_out,
         )
 
+    def _write_capture_state(self, caught: bool, body_name: str = "") -> None:
+        payload = {
+            "caught": bool(caught),
+            "body": body_name,
+            "time_s": float(self.data.time),
+            "wall_time_s": time.time(),
+            "captured_bodies": sorted(self._reported_capture_bodies),
+        }
+        try:
+            self.capture_file.parent.mkdir(parents=True, exist_ok=True)
+            temporary = self.capture_file.with_name(self.capture_file.name + ".tmp")
+            temporary.write_text(json.dumps(payload), encoding="utf-8")
+            os.replace(temporary, self.capture_file)
+        except OSError as exc:
+            print(f"[capture] failed to write {self.capture_file}: {exc}", flush=True)
+
+    def _report_runner_capture(self) -> None:
+        if self.runner is None:
+            return
+        runners = getattr(self.runner, "runners", None)
+        if runners is None:
+            runners = [self.runner]
+        for runner in runners:
+            if not getattr(runner, "captured", False):
+                continue
+            body_name = getattr(runner, "body_name", "") or "runner"
+            if body_name in self._reported_capture_bodies:
+                continue
+            self._reported_capture_bodies.add(body_name)
+            self._write_capture_state(True, body_name)
+            print(
+                f"[capture] ground-truth {body_name} captured at t={float(self.data.time):.3f}s",
+                flush=True,
+            )
+
     def step_once(self, real_time_sync: bool = True) -> dict[str, float]:
         loop_started = time.monotonic()
         if float(self.data.time) < self.last_step_time - 1e-9:
@@ -381,7 +426,11 @@ class SITLTransport:
 
         applied = self.apply_latest_actuator_payload()
         if self.runner is not None:
+            if not self._capture_state_initialized:
+                self._write_capture_state(False)
+                self._capture_state_initialized = True
             self.runner.step(float(self.model.opt.timestep))
+            self._report_runner_capture()
         mujoco.mj_step(self.model, self.data)
         if self.video is not None:
             self.video.submit(self.data)
@@ -466,6 +515,11 @@ def main() -> None:
     parser.add_argument("--latitude", type=float, default=16.8661)
     parser.add_argument("--longitude", type=float, default=96.1951)
     parser.add_argument("--altitude", type=float, default=50.0)
+    parser.add_argument(
+        "--capture-file",
+        default=os.environ.get("BYN_CATCH_CAPTURE_FILE", "/tmp/byn_catch_capture.json"),
+        help="ground-truth capture state JSON path shared with QGC (default: %(default)s)",
+    )
     args = parser.parse_args()
 
     config = DroneAdapterConfig.from_json(args.config) if args.config else DroneAdapterConfig()
@@ -508,6 +562,7 @@ def main() -> None:
         origin_altitude_m=args.altitude,
         adapter_config=config, target_system=args.system_id,
         imu_hz=args.imu_hz, gps_hz=args.gps_hz, state_hz=args.state_hz,
+        capture_file=args.capture_file,
     )
     try:
         if runner_mode:
